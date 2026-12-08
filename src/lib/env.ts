@@ -9,5 +9,11 @@ export const env = {
   supabasePublishableKey: () =>
     need("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   supabaseSecretKey: () => need("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY),
-  siteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  /** Public address for links in invites and resets. On Vercel it defaults to the production domain. */
+  siteUrl: () =>
+    (
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+      "http://localhost:3000"
+    ).replace(/\/$/, ""),
 };
