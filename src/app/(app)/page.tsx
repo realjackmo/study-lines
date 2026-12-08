@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Greeting } from "@/components/greeting";
 import { MiniLine } from "@/components/line";
 import { firstName, requireMe } from "@/lib/auth";
 import { getLibrary, type LibraryItem } from "@/lib/data";
@@ -70,11 +71,6 @@ function Row({ item }: { item: LibraryItem }) {
   );
 }
 
-function greet() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
-
 async function Dashboard() {
   const me = await requireMe();
   const all = await getLibrary(me.id);
@@ -133,9 +129,7 @@ async function Dashboard() {
           <p className="mute" style={{ margin: "0 0 6px", fontWeight: 600 }}>
             {me.email}
           </p>
-          <h1>
-            {greet()}, {firstName(me)}
-          </h1>
+          <Greeting name={firstName(me)} />
           <p className="lead" style={{ marginTop: 12 }}>
             {sub}
           </p>

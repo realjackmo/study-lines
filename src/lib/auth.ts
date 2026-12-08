@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
 
@@ -19,6 +20,9 @@ export type Me = {
  * public.profiles (never from user metadata). Cached for the duration of one request.
  */
 export const getMe = cache(async (): Promise<Me | null> => {
+  // Supabase reads the current time while checking the session. Mark this as request-time work
+  // first, or Cache Components' prefetching rejects the time read ("Date.now() while prerendering").
+  await connection();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
