@@ -2,10 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Quiz } from "@/components/quiz";
+import { ClaudeButton } from "@/components/claude-buttons";
+import { aiEnabled } from "@/lib/ai";
 import { requireMe } from "@/lib/auth";
 import { getCourse, getQuiz } from "@/lib/data";
 import { passedCount } from "@/lib/progress";
 import { EXAM_PASS, lineStyle } from "@/lib/types";
+
+// Claude writing runs in Server Actions on this page and can take up to a couple of minutes.
+export const maxDuration = 300;
 
 export default function ExamPage({ params }: PageProps<"/courses/[id]/exam">) {
   return (
@@ -63,6 +68,14 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
           <Link className="btn gh" href={`/courses/${c.id}/exam/edit`}>
             {quiz ? "Edit questions" : "Prepare the exam"}
           </Link>
+          <ClaudeButton
+            kind="exam"
+            id={c.id}
+            label={quiz ? "Rewrite with Claude" : "Write with Claude"}
+            busy="Claude is writing the exam…"
+            enabled={aiEnabled()}
+            primary={!quiz}
+          />
         </div>
       )}
       <div className="lb">

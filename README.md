@@ -4,17 +4,27 @@ A learning portal for the team. Every course is a metro line and every lesson a 
 
 Built with **Next.js 16** (App Router, Cache Components), **Supabase** (Auth, Postgres, row-level security) and **Vercel**. It replaces the prototype that ran as a Claude artifact.
 
-## What works today (phase 1: foundation)
+## What it does
 
-- Email and password sign-in, password reset, sign-out.
-- Invitations: admins invite people from **People** with a one-time link (or by email once SMTP is set up), make password links, and set who is an admin.
-- Roles from the database, never from the browser: **admins** see drafts and everyone’s data; **employees** see published courses and their own results.
-- Personal dashboard: progress, recent results, “pick up where you left off”.
-- Course library, the metro-line course page, lessons (text, diagrams, “Go deeper”, “Take it further”, sources), station tests and the final exam.
-- Tests are graded in the database by `submit_quiz()`. The correct answers never reach an employee’s browser, and station locks are enforced on the server.
-- Import of courses, lessons, tests and exams from the prototype, on the admin **Import** page.
+- **Sign-in and accounts.** Email and password sign-in and password reset. Admins invite people with a one-time link, or by email once SMTP is set up. They can also make password links and choose who is an admin.
+- **Learning.**
+  - A personal dashboard, the course library and the metro-line course page.
+  - Lessons with diagrams, Go deeper, Take it further and sources.
+  - Station tests (75% to pass) and a final exam (80%). Tests are graded in the database, so answers never reach an employee's browser, and locked stations are enforced on the server.
+- **Authoring.** Admins can:
+  - create courses, by hand or with Claude planning the stations;
+  - edit details, line colour, resources and stations;
+  - publish, unpublish and delete courses;
+  - edit lessons (blocks, diagrams with live preview, Go deeper, Take it further, references, test) and the final exam;
+  - write or rewrite lessons and exams with Claude, and have Claude suggest resources.
+- **Change logs.** Every create, edit, rewrite, publish and delete is recorded per course, with who and when. A combined Activity feed covers all courses.
+- **People and progress.**
+  - A People list with search and a department filter.
+  - A page per person, with stats and lesson results.
+  - A team progress table of everyone against every course.
+- **Starter content.** The prototype's two courses are in `supabase/seed/` and load automatically when an admin first opens an empty library. An admin **Import** page and `npm run import` cover later prototype exports.
 
-Coming next: see [Roadmap](#roadmap).
+**Claude writing** needs `ANTHROPIC_API_KEY` in Vercel. Optionally, `ANTHROPIC_MODEL` sets the model; the default is `claude-sonnet-5-5`. Until the key is added, the Claude buttons are off and everything else works.
 
 ## Set up
 
@@ -101,14 +111,8 @@ Pass marks are 75% for a station test and 80% for the final exam (`src/lib/types
 
 ## Roadmap
 
-**Phase 2: authoring and admin**
-
-- Course and lesson editor (text, blocks, diagrams, Go deeper, Take it further, sources, tests, exam), with Draft → Published.
-- Writing outlines, lessons, recommendations and exams with Claude (Anthropic API, server-side).
-- Course change logs: who, when, and what was added, rewritten or deleted.
-- People: per-person results and statistics; team progress table; bulk import.
-
-**Later**
-
+- Email through custom SMTP, so invites and password resets go out automatically.
 - Single sign-on with Google or Microsoft.
-- Reminders and assignments.
+- Assign courses to people or departments, with due dates and reminders.
+- Department-level statistics and CSV export of results.
+- Fresh question sets on retake.

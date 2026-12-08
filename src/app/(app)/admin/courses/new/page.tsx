@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { CourseForm } from "@/components/editor/course-form";
+import { NewCourse } from "@/components/editor/new-course";
+import { aiEnabled } from "@/lib/ai";
 import { requireAdmin } from "@/lib/auth";
 import { lineStyle } from "@/lib/types";
 
 export const metadata: Metadata = { title: "New course · Study Lines" };
+// Claude writing runs in Server Actions on this page and can take up to a couple of minutes.
+export const maxDuration = 300;
+
 
 export default function NewCoursePage() {
   return (
@@ -15,8 +19,8 @@ export default function NewCoursePage() {
       </Link>
       <h1>New course</h1>
       <p className="lead">
-        Name the course, add the resources your team trusts, and list the stations. It stays a draft until you
-        publish it. Open each lesson afterwards to write its text and test.
+        Let Claude plan the stations, or list them yourself. The course stays a draft until you publish it. Open each
+        lesson afterwards to write its text and test.
       </p>
       <Suspense fallback={<p className="mute">Loading…</p>}>
         <Form />
@@ -27,17 +31,5 @@ export default function NewCoursePage() {
 
 async function Form() {
   await requireAdmin();
-  return (
-    <CourseForm
-      initial={{
-        title: "",
-        summary: "",
-        topic: "",
-        level: "Beginner",
-        color: 0,
-        resources: [],
-        lessons: [{ title: "", goal: "", minutes: 8, resources: [] }],
-      }}
-    />
-  );
+  return <NewCourse ai={aiEnabled()} />;
 }

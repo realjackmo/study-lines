@@ -4,11 +4,16 @@ import { Suspense } from "react";
 import { ResLink } from "@/components/lesson-body";
 import { lineName } from "@/components/line";
 import { StatusButton } from "@/components/status-button";
+import { WriteAll } from "@/components/claude-buttons";
+import { aiEnabled } from "@/lib/ai";
 import { hasExam } from "@/lib/admin-data";
 import { requireMe } from "@/lib/auth";
 import { getCourse } from "@/lib/data";
 import { isUnlocked, nextStation, passedCount, stationState } from "@/lib/progress";
 import { EXAM_PASS, lineStyle } from "@/lib/types";
+
+// Claude writing runs in Server Actions on this page and can take up to a couple of minutes.
+export const maxDuration = 300;
 
 export default function CoursePage({ params }: PageProps<"/courses/[id]">) {
   return (
@@ -93,7 +98,14 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
           ))}
       </div>
 
-      {admin && <AdminPanel id={c.id} published={c.status === "published"} written={lessons.filter((l) => l.generated_at || l.edited_at).length} total={n} />}
+      {admin && (
+        <AdminPanel
+          id={c.id}
+          published={c.status === "published"}
+          unwritten={lessons.filter((l) => !(l.generated_at || l.edited_at)).map((l) => l.position)}
+          total={n}
+        />
+      )}
 
       {c.resources.length > 0 && (
         <section className="pre">
@@ -165,9 +177,10 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
   );
 }
 
-async function AdminPanel({ id, published, written, total }: { id: string; published: boolean; written: number; total: number }) {
+async function AdminPanel({ id, published, unwritten, total }: { id: string; published: boolean; unwritten: number[]; total: number }) {
   const examReady = (await hasExam([id])).has(id);
-  const left = total - written;
+  const left = unwritten.length;
+  const written = total - left;
   return (
     <div className="adm">
       <div className="adm-h">
@@ -196,6 +209,7 @@ async function AdminPanel({ id, published, written, total }: { id: string; publi
         <Link className="btn gh" href={`/courses/${id}/log`}>
           Change log
         </Link>
+        <WriteAll id={id} positions={unwritten} enabled={aiEnabled()} />
       </div>
     </div>
   );

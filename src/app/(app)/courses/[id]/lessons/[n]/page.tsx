@@ -3,10 +3,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonBody } from "@/components/lesson-body";
 import { Quiz } from "@/components/quiz";
+import { ClaudeButton } from "@/components/claude-buttons";
+import { aiEnabled } from "@/lib/ai";
 import { requireMe } from "@/lib/auth";
 import { getCourse, getLessonContent, getQuiz } from "@/lib/data";
 import { isUnlocked } from "@/lib/progress";
 import { PASS, lineStyle } from "@/lib/types";
+
+// Claude writing runs in Server Actions on this page and can take up to a couple of minutes.
+export const maxDuration = 300;
 
 export default function LessonPage({ params }: PageProps<"/courses/[id]/lessons/[n]">) {
   return (
@@ -73,6 +78,18 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
           <Link className="btn gh" href={`/courses/${c.id}/edit`}>
             Lesson resources
           </Link>
+          <ClaudeButton
+            kind="lesson"
+            id={c.id}
+            position={i}
+            label={content ? "Rewrite with Claude" : "Write with Claude"}
+            busy="Claude is writing the lesson…"
+            enabled={aiEnabled()}
+            primary={!content}
+          />
+          {content && (
+            <ClaudeButton kind="further" id={c.id} position={i} label="Suggest resources" busy="Claude is picking resources…" enabled={aiEnabled()} />
+          )}
         </div>
       )}
       <div className="lb">

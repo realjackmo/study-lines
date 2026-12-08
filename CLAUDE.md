@@ -18,6 +18,9 @@ Learning portal: each course is a metro "line", each lesson a "station" with a t
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
 - `npm run import -- export.json`: import the prototype export
 
-## Phase 2 (next)
+## Where things are
 
-Course/lesson editor, Claude-written lessons and exams (port prompts and the editor from `docs/prototype.html`: `outlinePrompt`, `lessonPrompt`, `furtherPrompt`, `examPrompt`), change logs in `course_logs`, per-person statistics, team progress.
+- Admin actions: `src/app/actions/courses.ts` (create, edit, publish, delete, lesson and exam saves, each logged through `src/lib/logs.ts`) and `src/app/actions/ai.ts` (Claude writing; prompts in `src/lib/prompts.ts`, API call in `src/lib/ai.ts`).
+- Editors: `src/components/editor/`. Admin reads: `src/lib/admin-data.ts`. Shared normalisers: `src/lib/edit.ts`.
+- Migrations: `supabase/migrations/` (run in order in the SQL editor; new projects need the grants file). Starter content: `supabase/seed/`.
+- The original prototype is in `docs/prototype.html` for reference.
