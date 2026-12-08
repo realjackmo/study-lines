@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
 
 // Paths reachable without a session.
 const PUBLIC = ["/login", "/forgot-password", "/auth/"];
@@ -10,11 +11,7 @@ const PUBLIC = ["/login", "/forgot-password", "/auth/"];
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response; // not configured yet: pages show the setup message
-
-  const supabase = createServerClient(url, key, {
+  const supabase = createServerClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_KEY, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
