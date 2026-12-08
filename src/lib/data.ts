@@ -3,6 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import { normContent, normResources } from "@/lib/content";
 import { groupProgress, emptyProgress } from "@/lib/progress";
 import type { Course, LessonRow, QuizQuestion, Result } from "@/lib/types";
+import type { Me } from "@/lib/auth";
+import { importExport, type PrototypeExport } from "@/lib/import";
+import { addLog } from "@/lib/logs";
+import starter from "../../supabase/seed/starter-courses.json";
 
 // All reads run as the signed-in user, so row-level security decides what comes back:
 // employees see published courses only, admins see drafts too.
@@ -101,4 +105,20 @@ export async function getPeople() {
     role: "admin" | "employee";
     created_at: string;
   }[];
+}
+
+/**
+ * Loads the starter courses (copied from the prototype) the first time an admin opens an empty
+ * library. Writes go through RLS as that admin. Returns true when it loaded them.
+ */
+export async function ensureStarterCourses(me: Me) {
+  if (me.role !== "admin") return false;
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("courses").select("id", { count: "exact", head: true });
+  if (error || count) return false;
+  const data = starter as unknown as PrototypeExport;
+  await importExport(supabase, data);
+  for (const [id, c] of Object.entries(data.courses ?? {}))
+    await addLog(me.id, id, c.title ?? "", "imported", "Course", ["Copied from the Study Lines prototype"]);
+  return true;
 }

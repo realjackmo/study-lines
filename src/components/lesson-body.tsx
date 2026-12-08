@@ -205,8 +205,11 @@ function BlockView({ b }: { b: Block }) {
           <code>{s(b.text, 6000)}</code>
         </pre>
       );
-    case "diagram":
-      return <DiagramView d={b.d} />;
+    case "diagram": {
+      // Some prototype lessons keep the caption on the block rather than inside the diagram.
+      const cap = (b as { caption?: string }).caption;
+      return <DiagramView d={b.d && cap && !b.d.caption ? { ...b.d, caption: cap } : b.d} />;
+    }
   }
   return null;
 }

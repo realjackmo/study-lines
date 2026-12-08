@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Greeting } from "@/components/greeting";
 import { MiniLine } from "@/components/line";
 import { firstName, requireMe } from "@/lib/auth";
-import { getLibrary, type LibraryItem } from "@/lib/data";
+import { ensureStarterCourses, getLibrary, type LibraryItem } from "@/lib/data";
 import { day, nextStation, passedCount, plural, started } from "@/lib/progress";
 import { lineStyle } from "@/lib/types";
 
@@ -73,6 +73,7 @@ function Row({ item }: { item: LibraryItem }) {
 
 async function Dashboard() {
   const me = await requireMe();
+  await ensureStarterCourses(me);
   const all = await getLibrary(me.id);
   // The dashboard is personal: admins see their own learning here, drafts stay in Courses.
   const items = all.filter((x) => x.course.status === "published" || started(x.progress));

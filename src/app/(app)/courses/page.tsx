@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CourseCard } from "@/components/line";
 import { requireMe } from "@/lib/auth";
-import { getLibrary } from "@/lib/data";
+import { ensureStarterCourses, getLibrary } from "@/lib/data";
 import { passedCount } from "@/lib/progress";
 
 export const metadata: Metadata = { title: "Courses · Study Lines" };
@@ -21,6 +21,7 @@ export default function CoursesPage() {
 async function Library() {
   const me = await requireMe();
   const admin = me.role === "admin";
+  await ensureStarterCourses(me);
   const items = await getLibrary(me.id);
   const total = items.reduce((n, x) => n + x.lessons.length, 0);
   const passed = items.reduce((n, x) => n + passedCount(x.lessons.length, x.progress), 0);
