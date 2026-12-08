@@ -15,6 +15,9 @@ export type Me = {
   role: Role;
 };
 
+// Why the last getMe() in this request found no user, for the sign-in page to show.
+const lastFailure = cache(() => ({ reason: "" }));
+
 /**
  * The signed-in user and their profile, or null. Verifies the session JWT, then reads the role from
  * public.profiles (never from user metadata). Cached for the duration of one request.
@@ -27,7 +30,10 @@ export const getMe = cache(async (): Promise<Me | null> => {
   const { data, error } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) {
-    if (error) console.error("[auth] session check failed:", error.name, error.message);
+    if (error) {
+      console.error("[auth] session check failed:", error.name, error.message);
+      lastFailure().reason = `session: ${error.name} ${error.message}`.slice(0, 200);
+    }
     return null;
   }
   const { data: p, error: pe } = await supabase
@@ -37,6 +43,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
     .maybeSingle();
   if (!p) {
     console.error("[auth] no profile for signed-in user", uid, pe?.message ?? "");
+    lastFailure().reason = `profile: ${pe?.message ?? "not found"}`.slice(0, 200);
     return null;
   }
   return {
@@ -52,7 +59,10 @@ export const getMe = cache(async (): Promise<Me | null> => {
 
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
-  if (!me) redirect("/login");
+  if (!me) {
+    const reason = lastFailure().reason;
+    redirect(reason ? `/login?reason=${encodeURIComponent(reason)}` : "/login");
+  }
   return me;
 }
 

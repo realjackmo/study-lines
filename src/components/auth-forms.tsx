@@ -47,6 +47,11 @@ export function LoginForm() {
   return (
     <form className="form" action={action}>
       <input type="hidden" name="next" value={params.get("next") ?? "/"} />
+      {params.get("reason") && !state && (
+        <p className="warn" role="alert">
+          You’re signed in, but your account couldn’t be opened. Details: {params.get("reason")}
+        </p>
+      )}
       {linkError && !state && (
         <p className="warn" role="alert">
           That link has expired or was already used. Sign in, or reset your password to get a new one.
