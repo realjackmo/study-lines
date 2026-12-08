@@ -35,12 +35,6 @@ export async function proxy(request: NextRequest) {
     to.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
-  if (signedIn && (path === "/login" || path === "/forgot-password")) {
-    const to = request.nextUrl.clone();
-    to.pathname = "/";
-    to.search = "";
-    return NextResponse.redirect(to);
-  }
   return response;
 }
 

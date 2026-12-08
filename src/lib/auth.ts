@@ -24,15 +24,21 @@ export const getMe = cache(async (): Promise<Me | null> => {
   // first, or Cache Components' prefetching rejects the time read ("Date.now() while prerendering").
   await connection();
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
-  if (!uid) return null;
-  const { data: p } = await supabase
+  if (!uid) {
+    if (error) console.error("[auth] session check failed:", error.name, error.message);
+    return null;
+  }
+  const { data: p, error: pe } = await supabase
     .from("profiles")
     .select("id, email, first_name, last_name, department, position, role")
     .eq("id", uid)
     .maybeSingle();
-  if (!p) return null;
+  if (!p) {
+    console.error("[auth] no profile for signed-in user", uid, pe?.message ?? "");
+    return null;
+  }
   return {
     id: p.id,
     email: p.email,
