@@ -17,9 +17,14 @@ async function Nav() {
         Courses
       </Link>
       {admin && (
-        <Link className="nl" href="/admin/people">
-          People
-        </Link>
+        <>
+          <Link className="nl" href="/admin/people">
+            People
+          </Link>
+          <Link className="nl" href="/admin/import">
+            Import
+          </Link>
+        </>
       )}
       <details className="me">
         <summary aria-label="Account menu">{firstName(me)[0]}</summary>

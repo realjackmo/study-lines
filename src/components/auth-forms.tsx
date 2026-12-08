@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { requestReset, setPassword, signIn, type FormState } from "@/app/actions/auth";
@@ -39,6 +39,11 @@ export function LoginForm() {
   const params = useSearchParams();
   const [state, action, pending] = useActionState(signIn, undefined);
   const linkError = params.get("error") === "link";
+  useEffect(() => {
+    // Links in Supabase's default emails can land here with the session in the URL fragment.
+    if (/access_token=|error_description=/.test(window.location.hash))
+      window.location.replace(`/auth/callback${window.location.hash}`);
+  }, []);
   return (
     <form className="form" action={action}>
       <input type="hidden" name="next" value={params.get("next") ?? "/"} />

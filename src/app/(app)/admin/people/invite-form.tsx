@@ -39,12 +39,12 @@ export function InviteForm() {
       <fieldset className="segs" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="lbl2">How should they get the link?</legend>
         <label>
-          <input type="radio" name="mode" value="email" defaultChecked />
-          <span>Email it to them</span>
+          <input type="radio" name="mode" value="link" defaultChecked />
+          <span>Give me a link to send</span>
         </label>
         <label>
-          <input type="radio" name="mode" value="link" />
-          <span>Give me a link instead</span>
+          <input type="radio" name="mode" value="email" />
+          <span>Email it (needs custom SMTP)</span>
         </label>
       </fieldset>
       {state?.error && (

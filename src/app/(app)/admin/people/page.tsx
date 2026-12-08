@@ -5,6 +5,7 @@ import { getPeople } from "@/lib/data";
 import { day } from "@/lib/progress";
 import { InviteForm } from "./invite-form";
 import { setRole } from "./actions";
+import { PasswordLink } from "./password-link";
 
 export const metadata: Metadata = { title: "People · Study Lines" };
 
@@ -26,7 +27,7 @@ async function People() {
       <div className="lib-h">
         <div>
           <h1>People</h1>
-          <p>Everyone with an account. Invite new people here; per-person results and statistics come in phase 2.</p>
+          <p>Everyone with an account. Invite new people here, or make a one-time password link for anyone who’s locked out. Per-person results and statistics come in phase 2.</p>
         </div>
         <div className="stats">
           <div>
@@ -50,6 +51,7 @@ async function People() {
               <th>Email</th>
               <th>Role</th>
               <th>Joined</th>
+              <th>Access</th>
             </tr>
           </thead>
           <tbody>
@@ -77,6 +79,9 @@ async function People() {
                   )}
                 </td>
                 <td>{day(p.created_at)}</td>
+                <td>
+                  <PasswordLink id={p.id} name={`${p.first_name} ${p.last_name}`.trim() || p.email} />
+                </td>
               </tr>
             ))}
           </tbody>

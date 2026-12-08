@@ -7,12 +7,12 @@ Built with **Next.js 16** (App Router, Cache Components), **Supabase** (Auth, Po
 ## What works today (phase 1: foundation)
 
 - Email and password sign-in, password reset, sign-out.
-- Invitations: admins invite people from **People**, by email or with a one-time link, and set who is an admin.
+- Invitations: admins invite people from **People** with a one-time link (or by email once SMTP is set up), make password links, and set who is an admin.
 - Roles from the database, never from the browser: **admins** see drafts and everyone’s data; **employees** see published courses and their own results.
 - Personal dashboard: progress, recent results, “pick up where you left off”.
 - Course library, the metro-line course page, lessons (text, diagrams, “Go deeper”, “Take it further”, sources), station tests and the final exam.
 - Tests are graded in the database by `submit_quiz()`. The correct answers never reach an employee’s browser, and station locks are enforced on the server.
-- Import of courses, lessons, tests and exams from the prototype.
+- Import of courses, lessons, tests and exams from the prototype, on the admin **Import** page.
 
 Coming next: see [Roadmap](#roadmap).
 
@@ -28,14 +28,19 @@ In the Supabase dashboard open **SQL Editor**, paste the contents of `supabase/m
 
 In **Authentication**:
 
-1. **Sign In / Providers → Email**: keep Email enabled. Turn **off** “Allow new users to sign up”: people join only by invitation.
-2. **URL Configuration**: set **Site URL** to the app’s address (`http://localhost:3000` for now, your Vercel URL later). Add both to **Redirect URLs**.
-3. **Emails → Templates**: point the links at the app’s `/auth/confirm` route.
-   - **Invite user**, the link:
-     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
-   - **Reset password**, the link:
-     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
-4. Supabase’s built-in email sender is limited to a few emails an hour. For real use, add your own SMTP under **Emails → SMTP Settings**. Until then, invite with **“Give me a link instead”**.
+1. **Sign In / Providers**: turn **off** “Allow new users to sign up”, so people join only by invitation. Keep **Confirm email** on.
+2. **URL Configuration**: set **Site URL** to the app’s address (your Vercel URL). Add `http://localhost:3000/**` and `https://YOUR-APP.vercel.app/**` to **Redirect URLs**.
+
+**Email.** Without custom SMTP, Supabase only emails members of your Supabase team, at a few emails an hour, and won’t let you edit the templates. The app works without email:
+
+- Invite people with **Give me a link to send** on the People page.
+- Make a one-time **Password link** for anyone who forgets their password.
+- Links in Supabase’s default emails are handled by `/auth/callback`.
+
+To send invites and resets by email, add SMTP under **Authentication → Emails → SMTP Settings** (Resend, Postmark or Google Workspace). Then you can point the **Invite user** and **Reset password** templates at the app’s server route, which is more robust:
+
+- Invite: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
+- Reset: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
 
 ### 3. Environment variables
 
@@ -68,13 +73,10 @@ Open http://localhost:3000 and sign in.
 
 ### 6. Import the prototype’s courses
 
-1. Open the prototype, go to **Admin → Courses** and click **Export for the new app**. Save `study-lines-export.json` into this folder.
-2. Run:
-   ```bash
-   npm run import -- study-lines-export.json
-   ```
+1. Open the prototype, go to **Admin → Courses** and click **Export for the new app**. Save `study-lines-export.json`.
+2. Sign in to the app as an admin, open **Import** and upload the file.
 
-The import is safe to repeat; it updates courses by id. It doesn’t bring over learner progress, because prototype users were Claude accounts. Don’t commit the export file.
+Importing again updates the same courses. Learner progress isn’t imported, because prototype users were Claude accounts. From a terminal you can also run `npm run import -- study-lines-export.json`, which needs the secret key in `.env.local`.
 
 ### 7. Deploy to Vercel
 

@@ -39,7 +39,7 @@ export async function requestReset(_: FormState, fd: FormData): Promise<FormStat
   if (!EMAIL.test(email)) return { error: "Enter an email address like name@company.com." };
   const supabase = await createClient();
   // Same reply whether or not the account exists, so the form can't be used to discover emails.
-  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${env.siteUrl()}/auth/set-password` });
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${env.siteUrl()}/auth/confirm?next=/auth/set-password` });
   return { ok: "If that email has an account, a reset link is on its way. It expires in one hour." };
 }
 

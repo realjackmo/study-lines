@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CourseCard } from "@/components/line";
@@ -58,9 +59,14 @@ async function Library() {
           <div className="empty">
             <p>
               <b>No courses yet.</b>{" "}
-              {admin
-                ? "Import the starter courses (see the README), or create courses once the editor ships in phase 2."
-                : "Your admin hasn’t published any courses. Check back soon."}
+              {admin ? (
+                <>
+                  <Link href="/admin/import">Import the prototype’s courses</Link>. Creating courses here arrives with
+                  the editor in phase 2.
+                </>
+              ) : (
+                "Your admin hasn’t published any courses. Check back soon."
+              )}
             </p>
           </div>
         )}

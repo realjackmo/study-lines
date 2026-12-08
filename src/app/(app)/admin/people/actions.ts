@@ -39,7 +39,7 @@ export async function invitePerson(_: InviteState, fd: FormData): Promise<Invite
 
   const { error } = await admin.auth.admin.inviteUserByEmail(email, {
     data: meta,
-    redirectTo: `${site}/auth/set-password`,
+    redirectTo: `${site}/auth/callback`,
   });
   if (error) return { error: describe(error.message) };
   revalidatePath("/admin/people");
@@ -48,8 +48,8 @@ export async function invitePerson(_: InviteState, fd: FormData): Promise<Invite
 
 function describe(msg: string) {
   if (/already (been )?registered|already exists/i.test(msg)) return "Someone with that email already has an account.";
-  if (/rate limit/i.test(msg))
-    return "Supabase’s email limit was reached. Choose “Give me a link instead”, or set up custom SMTP (see README).";
+  if (/rate limit|not authorized/i.test(msg))
+    return "Supabase can’t email this address until custom SMTP is set up (see README). Choose “Give me a link” instead.";
   return `The invitation couldn’t be created: ${msg}`;
 }
 
@@ -61,4 +61,20 @@ export async function setRole(fd: FormData) {
   const admin = createAdminClient();
   await admin.from("profiles").update({ role }).eq("id", id);
   revalidatePath("/admin/people");
+}
+
+/**
+ * A one-time link that signs the person in and asks for a new password. For when reset emails
+ * can't be delivered (no custom SMTP yet) or someone is locked out.
+ */
+export async function passwordLink(id: string): Promise<{ link?: string; error?: string }> {
+  await requireAdmin();
+  const admin = createAdminClient();
+  const { data: p } = await admin.from("profiles").select("email").eq("id", String(id).slice(0, 64)).maybeSingle();
+  if (!p?.email) return { error: "That person wasn’t found." };
+  const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email: p.email });
+  if (error) return { error: "The link couldn’t be created. Try again." };
+  return {
+    link: `${env.siteUrl()}/auth/confirm?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery`,
+  };
 }
