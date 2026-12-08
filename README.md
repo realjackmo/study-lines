@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Study Lines
 
-## Getting Started
+A learning portal for the team. Every course is a metro line and every lesson a station: read the lesson, pass its test to unlock the next station, then pass the final exam to complete the line.
 
-First, run the development server:
+Built with **Next.js 16** (App Router, Cache Components), **Supabase** (Auth, Postgres, row-level security) and **Vercel**. It replaces the prototype that ran as a Claude artifact.
+
+## What works today (phase 1: foundation)
+
+- Email and password sign-in, password reset, sign-out.
+- Invitations: admins invite people from **People**, by email or with a one-time link, and set who is an admin.
+- Roles from the database, never from the browser: **admins** see drafts and everyone’s data; **employees** see published courses and their own results.
+- Personal dashboard: progress, recent results, “pick up where you left off”.
+- Course library, the metro-line course page, lessons (text, diagrams, “Go deeper”, “Take it further”, sources), station tests and the final exam.
+- Tests are graded in the database by `submit_quiz()`. The correct answers never reach an employee’s browser, and station locks are enforced on the server.
+- Import of courses, lessons, tests and exams from the prototype.
+
+Coming next: see [Roadmap](#roadmap).
+
+## Set up
+
+You need Node 22+, a [Supabase](https://supabase.com) project and (to deploy) a [Vercel](https://vercel.com) account.
+
+### 1. Create the database
+
+In the Supabase dashboard open **SQL Editor**, paste the contents of `supabase/migrations/20261207000000_init.sql` and run it. (With the Supabase CLI you can instead run `supabase link` then `supabase db push`.)
+
+### 2. Configure Auth
+
+In **Authentication**:
+
+1. **Sign In / Providers → Email**: keep Email enabled. Turn **off** “Allow new users to sign up”: people join only by invitation.
+2. **URL Configuration**: set **Site URL** to the app’s address (`http://localhost:3000` for now, your Vercel URL later). Add both to **Redirect URLs**.
+3. **Emails → Templates**: point the links at the app’s `/auth/confirm` route.
+   - **Invite user**, the link:
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
+   - **Reset password**, the link:
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+4. Supabase’s built-in email sender is limited to a few emails an hour. For real use, add your own SMTP under **Emails → SMTP Settings**. Until then, invite with **“Give me a link instead”**.
+
+### 3. Environment variables
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in the values from **Project Settings → API Keys** (the publishable key and a secret key) and your project URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Create the first admin
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Authentication → Users → Add user → Create new user**: your work email and a password, with “Auto confirm user” ticked.
+2. In **SQL Editor**:
+   ```sql
+   update public.profiles
+   set role = 'admin', first_name = 'Jack', last_name = 'Molchanov'
+   where email = 'you@company.com';
+   ```
 
-## Learn More
+Everyone else you invite from the app.
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Run it
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open http://localhost:3000 and sign in.
 
-## Deploy on Vercel
+### 6. Import the prototype’s courses
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Open the prototype, go to **Admin → Courses** and click **Export for the new app**. Save `study-lines-export.json` into this folder.
+2. Run:
+   ```bash
+   npm run import -- study-lines-export.json
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The import is safe to repeat; it updates courses by id. It doesn’t bring over learner progress, because prototype users were Claude accounts. Don’t commit the export file.
+
+### 7. Deploy to Vercel
+
+1. Import the `study-lines` repository in Vercel.
+2. Add the four environment variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to the production address.
+3. Deploy, then set Supabase’s **Site URL** to the same address and add it to **Redirect URLs**.
+
+## How it fits together
+
+| Path | What it is |
+| --- | --- |
+| `supabase/migrations/` | Schema, row-level security, `get_quiz()` and `submit_quiz()` |
+| `src/proxy.ts` | Refreshes the session cookie on every request and sends signed-out visitors to `/login` |
+| `src/lib/auth.ts` | `getMe()`, `requireMe()`, `requireAdmin()`: the only way pages learn who is signed in |
+| `src/lib/data.ts` | Reads as the signed-in user, so row-level security decides what they see |
+| `src/lib/supabase/admin.ts` | Secret-key client, used only after `requireAdmin()` (invites, roles) |
+| `src/components/lesson-body.tsx` | Lesson renderer: blocks, diagrams, Go deeper, Take it further, sources |
+| `src/components/quiz.tsx` | Test UI; sends answers to `submit_quiz()` through a Server Action |
+| `scripts/import-prototype.ts` | One-off import from the prototype export |
+
+Pass marks are 75% for a station test and 80% for the final exam (`src/lib/types.ts` and `submit_quiz()`).
+
+## Roadmap
+
+**Phase 2: authoring and admin**
+
+- Course and lesson editor (text, blocks, diagrams, Go deeper, Take it further, sources, tests, exam), with Draft → Published.
+- Writing outlines, lessons, recommendations and exams with Claude (Anthropic API, server-side).
+- Course change logs: who, when, and what was added, rewritten or deleted.
+- People: per-person results and statistics; team progress table; bulk import.
+
+**Later**
+
+- Single sign-on with Google or Microsoft.
+- Reminders and assignments.
