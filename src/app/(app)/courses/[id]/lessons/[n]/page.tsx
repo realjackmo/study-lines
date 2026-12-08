@@ -65,6 +65,16 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
       </div>
       <h1>{L.title}</h1>
       <p className="lead">{L.goal}</p>
+      {admin && (
+        <div className="atools">
+          <Link className="btn gh" href={`/courses/${c.id}/lessons/${i + 1}/edit`}>
+            {content ? "Edit text and test" : "Write this lesson"}
+          </Link>
+          <Link className="btn gh" href={`/courses/${c.id}/edit`}>
+            Lesson resources
+          </Link>
+        </div>
+      )}
       <div className="lb">
         {content ? (
           <>
@@ -101,9 +111,14 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
           <div className="empty">
             <p>
               <b>This lesson isn’t ready yet.</b>{" "}
-              {admin
-                ? "Writing lessons with Claude arrives with the editor in phase 2."
-                : "Your course admin is still preparing it. Check back soon."}
+              {admin ? (
+                <>
+                  Write it yourself with <Link href={`/courses/${c.id}/lessons/${i + 1}/edit`}>the lesson editor</Link>.
+                  Writing with Claude starts working once an Anthropic API key is added.
+                </>
+              ) : (
+                "Your course admin is still preparing it. Check back soon."
+              )}
             </p>
           </div>
         )}

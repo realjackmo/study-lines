@@ -78,3 +78,23 @@ export async function passwordLink(id: string): Promise<{ link?: string; error?:
     link: `${env.siteUrl()}/auth/confirm?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery`,
   };
 }
+
+export type DetailsState = { error?: string; ok?: string } | undefined;
+
+/** Edit a person's name, department and position. */
+export async function updatePerson(_: DetailsState, fd: FormData): Promise<DetailsState> {
+  await requireAdmin();
+  const id = clean(fd.get("id"), 64);
+  const row = {
+    first_name: clean(fd.get("first_name"), 60),
+    last_name: clean(fd.get("last_name"), 60),
+    department: clean(fd.get("department"), 80),
+    position: clean(fd.get("position"), 80),
+  };
+  if (!row.first_name) return { error: "Enter a first name." };
+  const admin = createAdminClient();
+  const { error } = await admin.from("profiles").update(row).eq("id", id);
+  if (error) return { error: "Those details couldn’t be saved. Try again." };
+  revalidatePath("/admin", "layout");
+  return { ok: "Saved." };
+}

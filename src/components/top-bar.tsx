@@ -18,11 +18,11 @@ async function Nav() {
       </Link>
       {admin && (
         <>
-          <Link className="nl" href="/admin/people">
-            People
+          <Link className="nl" href="/admin">
+            Admin
           </Link>
-          <Link className="nl" href="/admin/import">
-            Import
+          <Link className="btn nb" href="/admin/courses/new">
+            New course
           </Link>
         </>
       )}

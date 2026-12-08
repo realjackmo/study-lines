@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ResLink } from "@/components/lesson-body";
 import { lineName } from "@/components/line";
+import { StatusButton } from "@/components/status-button";
+import { hasExam } from "@/lib/admin-data";
 import { requireMe } from "@/lib/auth";
 import { getCourse } from "@/lib/data";
 import { isUnlocked, nextStation, passedCount, stationState } from "@/lib/progress";
@@ -91,6 +93,8 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
           ))}
       </div>
 
+      {admin && <AdminPanel id={c.id} published={c.status === "published"} written={lessons.filter((l) => l.generated_at || l.edited_at).length} total={n} />}
+
       {c.resources.length > 0 && (
         <section className="pre">
           <h2>Before you start</h2>
@@ -158,5 +162,41 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
         )}
       </div>
     </section>
+  );
+}
+
+async function AdminPanel({ id, published, written, total }: { id: string; published: boolean; written: number; total: number }) {
+  const examReady = (await hasExam([id])).has(id);
+  const left = total - written;
+  return (
+    <div className="adm">
+      <div className="adm-h">
+        <span className={`sp ${published ? "pub" : "draft"}`}>{published ? "Published" : "Draft"}</span>
+        <span>
+          <b>
+            {written} of {total}
+          </b>{" "}
+          lessons written · final exam {examReady ? "ready" : "not prepared"}
+        </span>
+      </div>
+      <p className="mute sm">
+        {published
+          ? "Employees can see and take this course."
+          : "Only admins can see this course. Review the lessons, then publish it."}
+        {left > 0 && ` ${left} lesson${left > 1 ? "s aren’t" : " isn’t"} written yet; employees would see “not ready” there.`}
+      </p>
+      <div className="acts">
+        <StatusButton id={id} published={published} />
+        <Link className="btn gh" href={`/courses/${id}/edit`}>
+          Edit course and resources
+        </Link>
+        <Link className="btn gh" href={`/courses/${id}/exam/edit`}>
+          {examReady ? "Edit exam" : "Prepare the exam"}
+        </Link>
+        <Link className="btn gh" href={`/courses/${id}/log`}>
+          Change log
+        </Link>
+      </div>
+    </div>
   );
 }

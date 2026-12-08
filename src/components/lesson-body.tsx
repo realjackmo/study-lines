@@ -23,7 +23,7 @@ function Arrow() {
   );
 }
 
-function DiagramView({ d }: { d?: Diagram }) {
+export function DiagramView({ d }: { d?: Diagram }) {
   if (!d || typeof d !== "object") return null;
   const kind = s(d.kind, 12);
   let inner: React.ReactNode = null;
@@ -272,7 +272,7 @@ function TakeItFurther({ further, edited, admin }: { further: Further[]; edited:
     return admin ? (
       <section className="fur">
         <h2>Take it further</h2>
-        <p className="mute sm">No recommendations yet. The lesson editor arrives in phase 2.</p>
+        <p className="mute sm">No recommendations yet. Add them with “Edit text and test”.</p>
       </section>
     ) : null;
   return (
@@ -316,7 +316,7 @@ function Sources({ team, sources, edited, admin }: { team: Resource[]; sources: 
     return admin ? (
       <section className="src">
         <h2>Sources for this lesson</h2>
-        <p className="mute sm">None listed yet.</p>
+        <p className="mute sm">None listed yet. Add them with “Edit text and test”.</p>
       </section>
     ) : null;
   return (

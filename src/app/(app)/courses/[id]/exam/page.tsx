@@ -58,6 +58,13 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
       <p className="lead">
         Questions from every station of {c.title}. Pass with {Math.round(EXAM_PASS * 100)}% to complete the line.
       </p>
+      {admin && (
+        <div className="atools">
+          <Link className="btn gh" href={`/courses/${c.id}/exam/edit`}>
+            {quiz ? "Edit questions" : "Prepare the exam"}
+          </Link>
+        </div>
+      )}
       <div className="lb">
         {quiz ? (
           <>
@@ -79,7 +86,7 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
           <div className="empty">
             <p>
               <b>The final exam isn’t ready yet.</b>{" "}
-              {admin ? "Preparing exams with Claude arrives with the editor in phase 2." : "Your course admin is still preparing it."}
+              {admin ? "Use “Prepare the exam” above to write its questions." : "Your course admin is still preparing it."}
             </p>
           </div>
         )}
