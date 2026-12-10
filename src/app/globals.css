@@ -28,7 +28,7 @@ button,input,textarea,select{font:inherit;color:inherit}a{color:inherit}:focus-v
 .auth .top,.auth .rolebar{display:none}
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .lg-art{background:#0E3B2E;color:#F5F4EF;padding:40px clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}.lg-art svg{width:100%;height:auto;max-height:62vh}.lg-art p{font-size:18px;max-width:40ch;margin:0;color:#CFE0D7}
-.brand2{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:600;font-size:22px;letter-spacing:-.03em}.brand2 svg{width:34px;height:34px}
+.brand2{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;font-family:var(--head);font-weight:600;font-size:22px;letter-spacing:-.03em}.brand2 svg{width:34px;height:34px}
 .lg-form{display:flex;flex-direction:column;padding:40px max(5vw,16px) 8px}.lg-main{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:24px}.lg-card{width:100%;max-width:420px}.lg-card h1{font-size:clamp(32px,4vw,44px)}
 .demo{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#ffb400 26%,var(--bg));font-size:14px;line-height:1.45}
 .pw{position:relative;display:block}.pw .fi{padding-right:70px}.pw .link{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-weight:700}

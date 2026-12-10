@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 
 /** The Signal mark: three lines filling up, like a learner's progress. */
@@ -41,10 +42,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="login">
       <div className="lg-art">
-        <div className="brand2">
+        <Link className="brand2" href="/" aria-label="Briefed home">
           <BrandMark />
           <span>briefed</span>
-        </div>
+        </Link>
         <LoginArt />
         <p>
           <b style={{ color: "#C8F169" }}>Short time. Long game.</b> Fewer than 1 in 10 people finish a long
