@@ -34,6 +34,16 @@ export async function GET() {
   }
 
   const langfuse = await langfuseStatus();
+  // Admin key: list one API key name, which needs organization admin rights. Returns no data.
+  const adminKey = process.env.ANTHROPIC_ADMIN_KEY;
+  const claudeConsole = !adminKey
+    ? "not configured"
+    : await fetch("https://api.anthropic.com/v1/organizations/api_keys?limit=1", {
+        headers: { "x-api-key": adminKey, "anthropic-version": "2023-06-01" },
+        signal: timeout(),
+      })
+        .then((r) => (r.ok ? "connected" : r.status === 401 || r.status === 403 ? "admin key rejected" : `error ${r.status}`))
+        .catch(() => "couldn't reach Anthropic");
 
   return Response.json(
     {
@@ -49,7 +59,7 @@ export async function GET() {
               ? `ready (${model})`
               : `key accepted, but model ${model} isn't available to it`,
       langfuse,
-      claudeConsole: process.env.ANTHROPIC_ADMIN_KEY ? "admin key set" : "not configured",
+      claudeConsole,
     },
     { headers: { "cache-control": "no-store" } },
   );
