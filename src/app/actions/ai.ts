@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getCourseAdmin } from "@/lib/admin-data";
-import { AiError, askClaudeJson } from "@/lib/ai";
+import { AiError, runClaude } from "@/lib/ai";
+import { autoGradeOn, gradeLesson } from "@/lib/grading";
 import { addLog } from "@/lib/logs";
-import { examPrompt, furtherPrompt, lessonPrompt, outlinePrompt } from "@/lib/prompts";
+import { examVars, furtherVars, lessonVars, outlineVars } from "@/lib/prompts";
 import {
   cleanBody,
   cleanExtra,
@@ -39,17 +41,19 @@ export async function planOutline(input: {
   resources: Resource[];
 }): Promise<{ draft: CourseDraft } | Fail> {
   try {
-    await requireAdmin();
+    const me = await requireAdmin();
     const topic = String(input.topic ?? "").trim().slice(0, 160);
     if (!topic) return { error: "Enter a topic first." };
     const level = LEVELS.includes(input.level as (typeof LEVELS)[number]) ? input.level : "Beginner";
     const len = [4, 6, 8].includes(Number(input.len)) ? Number(input.len) : 6;
     const resources = cleanResources(input.resources);
     const focus = String(input.focus ?? "").trim().slice(0, 400);
-    const out = await askClaudeJson<{ title?: string; summary?: string; lessons?: unknown }>(
-      outlinePrompt({ topic, level, len, focus, resources }),
-      3000,
-    );
+    const { out } = await runClaude<{ title?: string; summary?: string; lessons?: unknown }>({
+      key: "outline",
+      vars: outlineVars({ topic, level, len, focus, resources }),
+      maxTokens: 3000,
+      userId: me.id,
+    });
     const lessons = cleanStations(out.lessons);
     if (!lessons.length) throw new AiError("Claude’s outline came back empty. Try again.");
     return {
@@ -100,7 +104,14 @@ export async function writeLesson(id: string, position: number): Promise<{ ok: t
     const { data, ctx } = await context(id);
     const L = data.lessons[position];
     if (!L) return { error: "That lesson no longer exists." };
-    const out = await askClaudeJson<Record<string, unknown>>(lessonPrompt(ctx, position), 12000);
+    const course = { id, title: data.course.title, position };
+    const { out, traceId, version } = await runClaude<Record<string, unknown>>({
+      key: "lesson",
+      vars: lessonVars(ctx, position),
+      maxTokens: 12000,
+      userId: me.id,
+      course,
+    });
     const body = cleanBody(out.body);
     const quiz = cleanQuiz(out.quiz);
     if (!body.length || !quiz.length) throw new AiError("Claude’s lesson came back incomplete. Try again.");
@@ -125,6 +136,15 @@ export async function writeLesson(id: string, position: number): Promise<{ ok: t
       `${quiz.length} test questions`,
       `${content.further.length} recommendations, ${content.sources.length} references`,
     ]);
+    // Dev → Evals: grade the new lesson in the background, after the response is sent.
+    after(async () => {
+      try {
+        if (await autoGradeOn())
+          await gradeLesson({ courseId: id, position, userId: me.id, writerVersion: version, writerTraceId: traceId });
+      } catch (e) {
+        console.error("[evals] auto grade failed:", e instanceof Error ? e.message : e);
+      }
+    });
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (e) {
@@ -139,7 +159,13 @@ export async function suggestFurther(id: string, position: number): Promise<{ ok
     const { data, ctx } = await context(id);
     const L = data.lessons[position];
     if (!L?.content) return { error: "Write the lesson first." };
-    const out = await askClaudeJson<{ further?: unknown }>(furtherPrompt(ctx, position, covered(L.content.body)), 3000);
+    const { out } = await runClaude<{ further?: unknown }>({
+      key: "further",
+      vars: furtherVars(ctx, position, covered(L.content.body)),
+      maxTokens: 3000,
+      userId: me.id,
+      course: { id, title: data.course.title, position },
+    });
     const further = cleanFurther(out.further);
     if (!further.length) throw new AiError("Claude didn’t suggest anything this time. Try again.");
     const supabase = await createClient();
@@ -164,10 +190,13 @@ export async function writeExam(id: string): Promise<{ ok: true } | Fail> {
   try {
     const me = await requireAdmin();
     const { data, ctx } = await context(id);
-    const out = await askClaudeJson<{ questions?: unknown }>(
-      examPrompt(ctx, data.lessons.map((l) => (l.content ? covered(l.content.body) : ""))),
-      6000,
-    );
+    const { out } = await runClaude<{ questions?: unknown }>({
+      key: "exam",
+      vars: examVars(ctx, data.lessons.map((l) => (l.content ? covered(l.content.body) : ""))),
+      maxTokens: 6000,
+      userId: me.id,
+      course: { id, title: data.course.title },
+    });
     const questions = cleanQuiz(out.questions);
     if (questions.length < 4) throw new AiError("Claude’s exam came back incomplete. Try again.");
     const supabase = await createClient();

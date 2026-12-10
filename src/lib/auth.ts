@@ -13,6 +13,8 @@ export type Me = {
   department: string;
   position: string;
   role: Role;
+  /** Email from the verified session token (profiles.email can be edited by admins). */
+  authEmail: string;
 };
 
 // Why the last getMe() in this request found no user, for the sign-in page to show.
@@ -54,6 +56,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
     department: p.department,
     position: p.position,
     role: p.role,
+    authEmail: String(data.claims.email ?? "").toLowerCase(),
   };
 });
 

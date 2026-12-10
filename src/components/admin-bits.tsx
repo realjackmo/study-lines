@@ -8,14 +8,16 @@ const TABS = [
   ["people", "People", "/admin/people"],
   ["activity", "Activity", "/admin/activity"],
   ["import", "Import", "/admin/import"],
+  ["dev", "Dev", "/admin/dev"],
 ] as const;
 
-export function AdminTabs({ on }: { on: (typeof TABS)[number][0] }) {
+export function AdminTabs({ on, dev = false }: { on: (typeof TABS)[number][0]; dev?: boolean }) {
   return (
     <nav className="tabs" aria-label="Admin sections">
-      {TABS.map(([k, label, href]) => (
+      {TABS.filter(([k]) => k !== "dev" || dev).map(([k, label, href]) => (
         <Link key={k} href={href} className={k === on ? "on" : ""} aria-current={k === on ? "page" : undefined}>
           {label}
+          {k === "dev" && <span className="only-you">Only you</span>}
         </Link>
       ))}
     </nav>

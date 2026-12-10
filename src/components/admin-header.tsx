@@ -1,9 +1,11 @@
 import { AdminTabs } from "@/components/admin-bits";
 import { getTeamData } from "@/lib/admin-data";
+import { getMe } from "@/lib/auth";
+import { isDeveloper } from "@/lib/dev";
 
 /** Title, counts and section tabs shared by the admin pages. */
 export async function AdminHeader({ on }: { on: Parameters<typeof AdminTabs>[0]["on"] }) {
-  const { courses, people } = await getTeamData();
+  const [{ courses, people }, me] = await Promise.all([getTeamData(), getMe()]);
   const pub = courses.filter((c) => c.status === "published").length;
   return (
     <>
@@ -18,7 +20,7 @@ export async function AdminHeader({ on }: { on: Parameters<typeof AdminTabs>[0][
           <div><b>{people.length}</b><span>people</span></div>
         </div>
       </div>
-      <AdminTabs on={on} />
+      <AdminTabs on={on} dev={isDeveloper(me)} />
     </>
   );
 }

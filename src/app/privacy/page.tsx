@@ -53,6 +53,10 @@ export default function PrivacyPage() {
             <b>Anthropic</b> receives course topics and drafts when an admin asks Claude to write a lesson. Your
             personal details and results are not sent.
           </li>
+          <li>
+            <b>Langfuse</b> stores those Claude requests and replies so we can check lesson quality and cost. They
+            contain course content, not learners’ details or results.
+          </li>
         </ul>
       </section>
       <section>
