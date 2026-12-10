@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
 
 // Paths reachable without a session.
-const PUBLIC = ["/login", "/forgot-password", "/auth/", "/api/health"];
+const PUBLIC = ["/login", "/forgot-password", "/auth/", "/api/health", "/terms", "/privacy"];
 
 /**
  * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login.

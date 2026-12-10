@@ -1,3 +1,5 @@
+import { SiteFooter } from "@/components/site-footer";
+
 /** The Signal mark: three lines filling up, like a learner's progress. */
 export function BrandMark() {
   return (
@@ -51,7 +53,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </p>
       </div>
       <div className="lg-form">
-        <div className="lg-card">{children}</div>
+        <div className="lg-main">
+          <div className="lg-card">{children}</div>
+        </div>
+        <SiteFooter wrap={false} />
       </div>
     </main>
   );
