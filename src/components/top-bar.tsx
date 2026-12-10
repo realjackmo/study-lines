@@ -32,6 +32,7 @@ async function Nav() {
           <b>{me.email}</b>
           <span className="mute sm">{admin ? "Admin" : "Employee"}</span>
           <Link href="/">My dashboard</Link>
+          <Link href="/account/password">Change password</Link>
           <form action={signOut}>
             <button type="submit" className="link" style={{ padding: 0, textAlign: "left" }}>
               Sign out
