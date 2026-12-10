@@ -21,6 +21,7 @@ create policy "anyone can send a contact request" on public.contact_requests
   for insert to anon, authenticated
   with check (email_sent = false);
 
+grant usage on schema public to anon;
 grant insert on public.contact_requests to anon, authenticated;
 grant all on public.contact_requests to service_role;
 grant usage, select on sequence public.contact_requests_id_seq to anon, authenticated, service_role;
