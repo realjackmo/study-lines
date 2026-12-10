@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
 import { langfuseStatus } from "@/lib/langfuse";
+import { findAppKey } from "@/lib/console";
 
 /**
  * Connection check for whoever runs the app: is Supabase reachable, is Claude writing configured,
@@ -44,6 +45,13 @@ export async function GET() {
       })
         .then((r) => (r.ok ? "connected" : r.status === 401 || r.status === 403 ? "admin key rejected" : `error ${r.status}`))
         .catch(() => "couldn't reach Anthropic");
+  // Can usage be narrowed to Briefed's own API key?
+  const appKey =
+    claudeConsole === "connected"
+      ? await findAppKey()
+          .then((k) => (k ? (k.workspaceId ? "found (own workspace possible)" : "found (default workspace)") : "not found"))
+          .catch(() => "couldn't check")
+      : undefined;
 
   return Response.json(
     {
@@ -59,7 +67,7 @@ export async function GET() {
               ? `ready (${model})`
               : `key accepted, but model ${model} isn't available to it`,
       langfuse,
-      claudeConsole,
+      claudeConsole: appKey ? `${claudeConsole}; Briefed key ${appKey}` : claudeConsole,
     },
     { headers: { "cache-control": "no-store" } },
   );

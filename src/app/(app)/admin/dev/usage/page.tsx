@@ -13,7 +13,6 @@ import {
   inputOf,
   rangeStart,
   type Range,
-  type Scope,
   type SpendReport,
   type Tokens,
 } from "@/lib/console";
@@ -44,8 +43,7 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
   await requireDeveloper();
   const sp = await searchParams;
   const range: Range = RANGES.some(([r]) => r === sp.r) ? (sp.r as Range) : "30d";
-  const scope: Scope = sp.s === "org" ? "org" : "app";
-  const link = (r: Range, s: Scope) => `/admin/dev/usage?r=${r}&s=${s}`;
+  const link = (r: Range) => `/admin/dev/usage?r=${r}`;
 
   if (!consoleEnabled()) {
     return (
@@ -67,7 +65,7 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
   let report: SpendReport | null = null;
   let error = "";
   try {
-    report = await getSpend(range, scope);
+    report = await getSpend(range);
   } catch (e) {
     error = e instanceof ConsoleError ? e.message : "Claude Console couldn’t be read. Try again.";
     if (!(e instanceof ConsoleError)) console.error("[usage]", e);
@@ -119,19 +117,17 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
       <div className="dev-filters">
         <div role="group" aria-label="Period">
           {RANGES.map(([r, l]) => (
-            <Link key={r} href={link(r, scope)} className={r === range ? "on" : ""} aria-current={r === range ? "true" : undefined}>
+            <Link key={r} href={link(r)} className={r === range ? "on" : ""} aria-current={r === range ? "true" : undefined}>
               {l}
             </Link>
           ))}
         </div>
-        <div role="group" aria-label="Whose usage">
-          <Link href={link(range, "app")} className={scope === "app" ? "on" : ""} aria-current={scope === "app" ? "true" : undefined}>
-            Briefed’s key
-          </Link>
-          <Link href={link(range, "org")} className={scope === "org" ? "on" : ""} aria-current={scope === "org" ? "true" : undefined}>
-            Whole organization
-          </Link>
-        </div>
+        {report?.appKey && (
+          <span className="dev-status">
+            Briefed only · API key “{report.appKey.name}”
+            {report.costFrom === "workspace" ? " · exact cost from its own workspace" : ""}
+          </span>
+        )}
       </div>
 
       {error && (
@@ -139,10 +135,10 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
           {error}
         </p>
       )}
-      {report && scope === "app" && !report.appKey && (
+      {report && !report.appKey && (
         <p className="warn" role="alert">
-          Briefed’s API key wasn’t found among the organization’s keys, so there is no usage to show for it. Check that
-          ANTHROPIC_API_KEY belongs to the same organization as the Admin key, or switch to Whole organization.
+          Briefed’s API key wasn’t found among your organization’s keys, so there is no usage to show for it. Check that
+          ANTHROPIC_API_KEY belongs to the same organization as the Admin key.
         </p>
       )}
 
@@ -150,7 +146,7 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
         <>
           <div className="kpis">
             <div className="hero">
-              <span>Spend, {label}</span>
+              <span>Briefed spend, {label}</span>
               <b>{usd(t.cost)}</b>
             </div>
             <div>
@@ -257,8 +253,9 @@ async function Usage({ searchParams }: { searchParams: PageProps<"/admin/dev/usa
                 <p className="sm">
                   Totals come from Claude Console’s usage and cost reports. Usage shows up about 30 minutes after a call;
                   cost is counted per UTC day, so today may be incomplete.
-                  {report.estimated &&
-                    " Claude Console reports cost for the whole organization, so Briefed’s cost is worked out from its tokens at your organization’s rates."}
+                  {report.costFrom === "workspace"
+                    ? " Briefed’s key has a workspace of its own, so its cost is exact."
+                    : " Claude Console reports cost by workspace, not by key, so Briefed’s cost is its tokens at your organization’s own rates. Give Briefed’s key its own workspace for exact cost."}
                 </p>
               </section>
             </div>

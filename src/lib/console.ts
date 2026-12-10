@@ -91,7 +91,6 @@ export const inputOf = (t: Tokens) =>
 // ---------- report ----------
 
 export type Range = "7d" | "30d" | "month";
-export type Scope = "app" | "org";
 
 function window(range: Range) {
   const now = new Date();
@@ -104,57 +103,72 @@ function window(range: Range) {
 /** Rates in dollars per token, by model and token type, from the organization's own cost and usage. */
 export type Rates = Map<string, Partial<Record<TokenType, number>>>;
 
+export type AppKey = { id: string; name: string; workspaceId: string | null };
+
 export type SpendReport = {
   range: Range;
-  scope: Scope;
-  appKey: { id: string; name: string } | null;
+  appKey: AppKey | null;
   days: { date: string; cost: number }[];
   totals: Tokens & { cost: number };
   models: { model: string; tokens: Tokens; cost: number }[];
   rates: Rates;
-  estimated: boolean; // app scope: cost worked out from the organization's rates
+  /** "workspace": exact cost of the key's own workspace; "rates": the key's tokens at the organization's rates. */
+  costFrom: "workspace" | "rates";
 };
 
 /** Finds the API key Briefed writes with, by matching the start and end of its hint. */
-async function findAppKey(): Promise<{ id: string; name: string } | null> {
+export async function findAppKey(): Promise<AppKey | null> {
   const mine = process.env.ANTHROPIC_API_KEY;
   if (!mine) return null;
-  const out = await adminGet<{ data: ApiKey[] }>(`/v1/organizations/api_keys`, [["limit", "100"]]);
+  const out = await adminGet<{ data: (ApiKey & { workspace_id?: string | null })[] }>(`/v1/organizations/api_keys`, [
+    ["limit", "100"],
+  ]);
   for (const k of out.data ?? []) {
-    const hint = k.partial_key_hint ?? "";
-    const [head, tail] = hint.split("...");
-    if (head && tail && mine.startsWith(head) && mine.endsWith(tail)) return { id: k.id, name: k.name || k.id };
+    const [head, tail] = (k.partial_key_hint ?? "").split("...");
+    if (head && tail && mine.startsWith(head) && mine.endsWith(tail))
+      return { id: k.id, name: k.name || k.id, workspaceId: k.workspace_id ?? null };
   }
   return null;
 }
 
-export async function getSpend(range: Range, scope: Scope): Promise<SpendReport> {
+/**
+ * Briefed's own usage and spend: usage filtered to Briefed's API key. Cost is exact when that key
+ * has a workspace of its own with no other keys in it; otherwise it is worked out from the key's
+ * tokens at the organization's own rates (the cost report can't be split by key).
+ */
+export async function getSpend(range: Range): Promise<SpendReport> {
   const { start, end } = window(range);
-  const base: [string, string][] = [
+  const appKey = await findAppKey();
+  const span: [string, string][] = [
     ["starting_at", start.toISOString()],
     ["ending_at", end.toISOString()],
-    ["bucket_width", "1d"],
     ["limit", "31"],
   ];
-  const appKey = scope === "app" ? await findAppKey() : null;
+  const usageParams: [string, string][] = [...span, ["bucket_width", "1d"], ["group_by[]", "model"]];
+
+  // A workspace counts as Briefed's own when no other active key lives in it.
+  let ownWorkspace = false;
+  if (appKey?.workspaceId) {
+    const keys = await adminGet<{ data: (ApiKey & { workspace_id?: string | null })[] }>(`/v1/organizations/api_keys`, [
+      ["limit", "100"],
+      ["workspace_id", appKey.workspaceId],
+    ]);
+    ownWorkspace = (keys.data ?? []).every((k) => k.id === appKey.id || k.status !== "active");
+  }
+
   const [orgUsage, cost, appUsage] = await Promise.all([
-    allPages<UsageRow>(`/v1/organizations/usage_report/messages`, [...base, ["group_by[]", "model"]]),
-    allPages<CostRow>(`/v1/organizations/cost_report`, [
-      ["starting_at", start.toISOString()],
-      ["ending_at", end.toISOString()],
+    allPages<UsageRow>(`/v1/organizations/usage_report/messages`, usageParams),
+    allPages<CostRow & { workspace_id?: string | null }>(`/v1/organizations/cost_report`, [
+      ...span,
       ["group_by[]", "description"],
-      ["limit", "31"],
+      ["group_by[]", "workspace_id"],
     ]),
     appKey
-      ? allPages<UsageRow>(`/v1/organizations/usage_report/messages`, [
-          ...base,
-          ["group_by[]", "model"],
-          ["api_key_ids[]", appKey.id],
-        ])
-      : Promise.resolve(null),
+      ? allPages<UsageRow>(`/v1/organizations/usage_report/messages`, [...usageParams, ["api_key_ids[]", appKey.id]])
+      : Promise.resolve([] as Bucket<UsageRow>[]),
   ]);
 
-  // Organization tokens and cost per model and token type, for the rates.
+  // Organization tokens and cost per model and token type give the rates.
   const orgTokens = new Map<string, Tokens>();
   for (const b of orgUsage)
     for (const r of b.results) {
@@ -162,20 +176,23 @@ export async function getSpend(range: Range, scope: Scope): Promise<SpendReport>
       orgTokens.set(model, add(orgTokens.get(model) ?? zero(), tokensOf(r)));
     }
   const orgCost = new Map<string, Partial<Record<TokenType, number>>>();
-  const costByDay = new Map<string, number>();
-  const costByModel = new Map<string, number>();
+  const wsByDay = new Map<string, number>();
+  const wsByModel = new Map<string, number>();
   for (const b of cost) {
     const day = b.starting_at.slice(0, 10);
     for (const r of b.results) {
       const dollars = Number(r.amount ?? 0) / COST_DIVISOR;
-      costByDay.set(day, (costByDay.get(day) ?? 0) + dollars);
       const model = r.model ?? "";
-      costByModel.set(model || r.description || "Other", (costByModel.get(model || r.description || "Other") ?? 0) + dollars);
       const tt = r.token_type as TokenType | undefined;
       if (model && tt && TOKEN_TYPES.includes(tt)) {
         const m = orgCost.get(model) ?? {};
         m[tt] = (m[tt] ?? 0) + dollars;
         orgCost.set(model, m);
+      }
+      if (ownWorkspace && r.workspace_id === appKey?.workspaceId) {
+        wsByDay.set(day, (wsByDay.get(day) ?? 0) + dollars);
+        const label = model || r.description || "Other";
+        wsByModel.set(label, (wsByModel.get(label) ?? 0) + dollars);
       }
     }
   }
@@ -188,46 +205,41 @@ export async function getSpend(range: Range, scope: Scope): Promise<SpendReport>
   }
 
   const days: { date: string; cost: number }[] = [];
-  for (let d = start.getTime(); d < Math.min(end.getTime(), Date.now() + 86400000); d += 86400000)
-    days.push({ date: new Date(d).toISOString().slice(0, 10), cost: 0 });
+  for (let d = start.getTime(); d < end.getTime(); d += 86400000) days.push({ date: new Date(d).toISOString().slice(0, 10), cost: 0 });
 
-  const usage = scope === "app" ? appUsage : orgUsage;
   const totals = { ...zero(), cost: 0 };
   const models = new Map<string, { tokens: Tokens; cost: number }>();
-  if (usage) {
-    for (const b of usage) {
-      const day = b.starting_at.slice(0, 10);
-      for (const r of b.results) {
-        const t = tokensOf(r);
-        const model = r.model ?? "unknown";
-        const m = models.get(model) ?? { tokens: zero(), cost: 0 };
-        add(m.tokens, t);
-        models.set(model, m);
-        add(totals, t);
-        if (scope === "app") {
-          const c = estimate(rates, model, t);
-          m.cost += c;
-          totals.cost += c;
-          const dd = days.find((x) => x.date === day);
-          if (dd) dd.cost += c;
-        }
+  for (const b of appUsage) {
+    const day = b.starting_at.slice(0, 10);
+    for (const r of b.results) {
+      const t = tokensOf(r);
+      const model = r.model ?? "unknown";
+      const m = models.get(model) ?? { tokens: zero(), cost: 0 };
+      add(m.tokens, t);
+      add(totals, t);
+      models.set(model, m);
+      if (!ownWorkspace) {
+        const c = estimate(rates, model, t);
+        m.cost += c;
+        totals.cost += c;
+        const dd = days.find((x) => x.date === day);
+        if (dd) dd.cost += c;
       }
     }
   }
-  if (scope === "org") {
-    for (const dd of days) dd.cost = costByDay.get(dd.date) ?? 0;
-    totals.cost = [...costByDay.values()].reduce((a, b) => a + b, 0);
-    for (const [model, m] of models) m.cost = costByModel.get(model) ?? 0;
+  if (ownWorkspace) {
+    for (const dd of days) dd.cost = wsByDay.get(dd.date) ?? 0;
+    totals.cost = [...wsByDay.values()].reduce((a, b) => a + b, 0);
+    for (const [model, m] of models) m.cost = wsByModel.get(model) ?? 0;
   }
   return {
     range,
-    scope,
     appKey,
     days,
     totals,
     models: [...models].map(([model, m]) => ({ model, ...m })).sort((a, b) => b.cost - a.cost),
     rates,
-    estimated: scope === "app",
+    costFrom: ownWorkspace ? "workspace" : "rates",
   };
 }
 
