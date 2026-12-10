@@ -33,7 +33,7 @@ async function adminGet<T>(path: string, params: [string, string][]): Promise<T>
     res = await fetch(`https://api.anthropic.com${path}${qs ? `?${qs}` : ""}`, {
       headers: {
         "x-api-key": key,
-        "anthropic-version": "2026-10-21",
+        "anthropic-version": "2023-06-01",
         "user-agent": "Briefed/1.0 (https://briefedwork.com)",
       },
       cache: "no-store",
