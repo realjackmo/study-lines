@@ -26,7 +26,12 @@ export default function PrivacyPage() {
             <b>Change history:</b> when admins create or edit courses, we record who changed what and when.
           </li>
           <li>
-            <b>Sign-in:</b> a cookie that keeps you signed in. We don’t use advertising or tracking cookies.
+            <b>Sign-in:</b> a cookie that keeps you signed in.
+          </li>
+          <li>
+            <b>Site usage:</b> Google Analytics cookies that count visits, which pages are viewed, and roughly where
+            visitors come from. We send page addresses without search terms or ids, and never your name or email. We
+            don’t use advertising cookies.
           </li>
         </ul>
       </section>
@@ -56,6 +61,10 @@ export default function PrivacyPage() {
           <li>
             <b>Langfuse</b> stores those Claude requests and replies so we can check lesson quality and cost. They
             contain course content, not learners’ details or results.
+          </li>
+          <li>
+            <b>Google</b> receives the site usage above through Google Analytics, with ad features and Google signals
+            turned off.
           </li>
         </ul>
       </section>
