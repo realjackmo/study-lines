@@ -188,3 +188,14 @@ export async function projectHome() {
   await traceUrl("x");
   return projectId ? `${langfuseBase()}/project/${projectId}` : langfuseBase();
 }
+
+/** For /api/health: are the keys set, and does Langfuse accept them? Returns no secrets. */
+export async function langfuseStatus(): Promise<string> {
+  if (!langfuseEnabled()) return "not configured";
+  try {
+    const out = await lf<{ data: { id: string; name?: string }[] }>(`/api/public/projects`, { timeoutMs: 6000 });
+    return out.data?.length ? `connected (${langfuseBase().replace("https://", "")})` : "keys accepted, but no project found";
+  } catch (e) {
+    return e instanceof Error ? e.message : "couldn't reach Langfuse";
+  }
+}

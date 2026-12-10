@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
+import { langfuseStatus } from "@/lib/langfuse";
 
 /**
  * Connection check for whoever runs the app: is Supabase reachable, is Claude writing configured,
@@ -32,6 +33,8 @@ export async function GET() {
     }
   }
 
+  const langfuse = await langfuseStatus();
+
   return Response.json(
     {
       ok: supabase && (!key || (keyAccepted === true && modelAvailable === true)),
@@ -45,6 +48,8 @@ export async function GET() {
             : modelAvailable
               ? `ready (${model})`
               : `key accepted, but model ${model} isn't available to it`,
+      langfuse,
+      claudeConsole: process.env.ANTHROPIC_ADMIN_KEY ? "admin key set" : "not configured",
     },
     { headers: { "cache-control": "no-store" } },
   );
