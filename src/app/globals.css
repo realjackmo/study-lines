@@ -263,3 +263,18 @@ dialog.pop[open]{display:grid;gap:16px}dialog.pop::backdrop{background:rgba(11,2
 .dev-filters a.on{background:var(--brand);color:var(--brand-on);box-shadow:none}
 .chart{width:100%;height:auto}.chart rect{fill:var(--brand)}.chart line{stroke:var(--hair)}.chart text{fill:var(--mute);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Recommended courses: Person page (admin) and home page (learner) */
+.rec-box{margin:0 0 28px;padding:20px 22px;border-radius:18px;background:var(--soft);border:2px solid var(--brand);display:grid;gap:14px}
+.rec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.rec-h h2{font-size:24px}
+.rec-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:12px;align-items:end}
+.rec-form .warn,.rec-form p{grid-column:1/-1;margin:0}
+@media(max-width:760px){.rec-form{grid-template-columns:minmax(0,1fr)}}
+.rec-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border-radius:14px;background:var(--bg)}
+.rec-item>div{flex:1 1 300px;display:grid}.rec-item .sm-btn,.sm-btn{min-height:44px;padding:0 16px;font-size:14px}
+.rec-card{padding:20px 22px;border-radius:18px;background:var(--soft);border:2px solid var(--c);display:grid;gap:12px;margin-bottom:12px}
+.rec-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rec-title{font-family:var(--head);font-weight:600;font-size:24px;line-height:1.2;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.rec-title:hover{text-decoration:underline}
+.rec-note{margin:0;color:var(--mute)}
+.rec-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 
 export type InviteState = { error?: string; ok?: string; link?: string } | undefined;
@@ -97,4 +98,39 @@ export async function updatePerson(_: DetailsState, fd: FormData): Promise<Detai
   if (error) return { error: "Those details couldn’t be saved. Try again." };
   revalidatePath("/admin", "layout");
   return { ok: "Saved." };
+}
+
+export type RecommendState = { error?: string; ok?: string } | undefined;
+
+/** Recommends a published course to a person; it shows first on their home page until they finish it. */
+export async function recommendCourse(_: RecommendState, fd: FormData): Promise<RecommendState> {
+  const me = await requireAdmin();
+  const userId = clean(fd.get("user_id"), 64);
+  const courseId = clean(fd.get("course_id"), 64);
+  const note = clean(fd.get("note"), 200);
+  if (!courseId) return { error: "Choose a course to recommend." };
+  const supabase = await createClient();
+  const { data: course } = await supabase.from("courses").select("title, status").eq("id", courseId).maybeSingle();
+  if (!course) return { error: "That course no longer exists." };
+  if (course.status !== "published") return { error: "Publish the course first, then recommend it." };
+  const by = `${me.firstName} ${me.lastName}`.trim() || me.email;
+  const { error } = await supabase
+    .from("course_recommendations")
+    .upsert(
+      { user_id: userId, course_id: courseId, note, recommended_by: me.id, recommended_by_name: by },
+      { onConflict: "user_id,course_id" },
+    );
+  if (error) return { error: "The recommendation couldn’t be saved. Try again." };
+  revalidatePath(`/admin/people/${userId}`);
+  return { ok: `Recommended “${course.title}”.` };
+}
+
+export async function removeRecommendation(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const userId = clean(fd.get("user_id"), 64);
+  if (!Number.isInteger(id)) return;
+  const supabase = await createClient();
+  await supabase.from("course_recommendations").delete().eq("id", id);
+  revalidatePath(`/admin/people/${userId}`);
 }

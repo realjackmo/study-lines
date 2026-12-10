@@ -6,6 +6,7 @@ import { firstName, requireMe } from "@/lib/auth";
 import { ensureStarterCourses, getLibrary, type LibraryItem } from "@/lib/data";
 import { day, nextStation, passedCount, plural, started } from "@/lib/progress";
 import { lineStyle } from "@/lib/types";
+import { createClient } from "@/lib/supabase/server";
 
 export default function HomePage() {
   return (
@@ -71,16 +72,61 @@ function Row({ item }: { item: LibraryItem }) {
   );
 }
 
+type Rec = { course_id: string; note: string; recommended_by_name: string; created_at: string };
+
+/** A course an admin recommended: shown first, with who recommended it and why. */
+function RecCard({ item, rec }: { item: LibraryItem; rec: Rec }) {
+  const { course: c, lessons, progress: p } = item;
+  const n = lessons.length;
+  const d = passedCount(n, p);
+  const minutes = lessons.reduce((m, l) => m + (l.minutes || 0), 0);
+  return (
+    <div className="rec-card lc" style={lineStyle(c.color)}>
+      <div className="rec-top">
+        <span className="pill">Recommended for you</span>
+        <span className="mute sm">
+          by {rec.recommended_by_name || "your admin"} · {day(rec.created_at)}
+        </span>
+      </div>
+      <MiniLine n={n} p={p} />
+      <Link className="rec-title" href={`/courses/${c.id}`}>
+        {c.title}
+      </Link>
+      {rec.note && <p className="rec-note">“{rec.note}”</p>}
+      <div className="rec-foot">
+        <span className="mute sm">
+          {d ? `${d} of ${n} stations passed` : `${c.level} · ${plural(n, "lesson")}${minutes ? ` · about ${minutes} minutes` : ""}`}
+        </span>
+        <Link className="btn c" href={nextHref(item)}>
+          {d ? "Continue" : "Start"}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 async function Dashboard() {
   const me = await requireMe();
   await ensureStarterCourses(me);
-  const all = await getLibrary(me.id);
+  const [all, { data: recRows }] = await Promise.all([
+    getLibrary(me.id),
+    (await createClient())
+      .from("course_recommendations")
+      .select("course_id, note, recommended_by_name, created_at")
+      .eq("user_id", me.id)
+      .order("created_at", { ascending: false }),
+  ]);
   // The dashboard is personal: admins see their own learning here, drafts stay in Courses.
   const items = all.filter((x) => x.course.status === "published" || started(x.progress));
   const st = stats(items);
-  const inProgress = items.filter((x) => started(x.progress) && !x.progress.exam?.passed);
+  const inProgress = items.filter((x) => started(x.progress) && !x.progress.exam?.passed && !recIds.has(x.course.id));
   const finished = items.filter((x) => x.progress.exam?.passed);
-  const fresh = items.filter((x) => !started(x.progress));
+  // Recommended by an admin and not finished yet: shown first, and not repeated in the other lists.
+  const recs = ((recRows ?? []) as Rec[])
+    .map((r) => ({ rec: r, item: items.find((x) => x.course.id === r.course_id && x.course.status === "published") }))
+    .filter((r): r is { rec: Rec; item: LibraryItem } => !!r.item && !r.item.progress.exam?.passed);
+  const recIds = new Set(recs.map((r) => r.item.course.id));
+  const fresh = items.filter((x) => !started(x.progress) && !recIds.has(x.course.id));
 
   const recent = items
     .flatMap(({ course, lessons, progress }) => [
@@ -107,6 +153,17 @@ async function Dashboard() {
         <span>
           <span className="k">Pick up where you left off · {resume.course.title}</span>
           <b>{nx >= 0 ? `Lesson ${nx + 1}: ${resume.lessons[nx].title}` : "Final exam"}</b>
+        </span>
+        <span aria-hidden="true">→</span>
+      </Link>
+    );
+  } else if (recs[0]) {
+    const r = recs[0];
+    hero = (
+      <Link className="resume" href={nextHref(r.item)} style={lineStyle(r.item.course.color)}>
+        <span>
+          <span className="k">Recommended by {r.rec.recommended_by_name.split(" ")[0] || "your admin"} · start here</span>
+          <b>{r.item.course.title}</b>
         </span>
         <span aria-hidden="true">→</span>
       </Link>
@@ -150,11 +207,25 @@ async function Dashboard() {
       </div>
       <div className="cols">
         <div>
-          <h2 className="h2s">Your courses</h2>
+          {recs.length > 0 && (
+            <>
+              <h2 className="h2s">Recommended for you</h2>
+              {recs.map((r) => (
+                <RecCard key={r.item.course.id} item={r.item} rec={r.rec} />
+              ))}
+            </>
+          )}
+          <h2 className="h2s" style={recs.length ? { marginTop: 34 } : undefined}>
+            Your courses
+          </h2>
           {inProgress.length || finished.length ? (
             [...inProgress, ...finished].map((x) => <Row key={x.course.id} item={x} />)
           ) : (
-            <div className="empty"><p>You haven’t started a course yet.</p></div>
+            recs.length ? (
+              <p className="mute">Courses you start appear here.</p>
+            ) : (
+              <div className="empty"><p>You haven’t started a course yet.</p></div>
+            )
           )}
           {fresh.length > 0 && (
             <>

@@ -6,6 +6,9 @@ import { getTeamData, personStats } from "@/lib/admin-data";
 import { day, passedCount, started } from "@/lib/progress";
 import { lineStyle } from "@/lib/types";
 import { DetailsForm } from "./details-form";
+import { RecommendForm } from "./recommend";
+import { removeRecommendation } from "../actions";
+import { createClient } from "@/lib/supabase/server";
 
 export default function PersonPage({ params }: PageProps<"/admin/people/[id]">) {
   return (
@@ -22,6 +25,12 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
   const p = people.find((x) => x.id === id);
   if (!p) notFound();
   const P = progress.get(p.id);
+  const { data: recRows } = await (await createClient())
+    .from("course_recommendations")
+    .select("id, course_id, note, recommended_by_name, created_at")
+    .eq("user_id", p.id)
+    .order("created_at", { ascending: false });
+  const recs = recRows ?? [];
   const st = personStats(P);
   const shown = courses.filter((c) => c.status === "published" || started(P?.get(c.id)));
   const begun = shown.filter((c) => started(P?.get(c.id)));
@@ -54,6 +63,48 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
           <span>last activity</span>
         </div>
       </div>
+      <section className="rec-box">
+        <div className="rec-h">
+          <h2>Recommended courses</h2>
+          <span className="mute sm">Shown first on {p.first_name || "their"}’s home page</span>
+        </div>
+        <RecommendForm
+          userId={p.id}
+          courses={courses
+            .filter((c) => c.status === "published" && !recs.some((r) => r.course_id === c.id) && !P?.get(c.id)?.exam?.passed)
+            .map((c) => ({ id: c.id, title: c.title }))}
+        />
+        {recs.map((r) => {
+          const c = courses.find((x) => x.id === r.course_id);
+          if (!c) return null;
+          const cp = P?.get(c.id);
+          const n = stations.get(c.id)?.length ?? 0;
+          const state = cp?.exam?.passed ? "Finished" : started(cp) ? `${passedCount(n, cp!)} of ${n} stations passed` : "Not started";
+          return (
+            <div key={r.id} className="rec-item lc" style={lineStyle(c.color)}>
+              <span className="dotc" />
+              <div>
+                <b>{c.title}</b>
+                <span className="mute sm">
+                  Recommended by {r.recommended_by_name || "an admin"} · {day(r.created_at)} · {state}
+                  {c.status !== "published" && " · hidden until the course is published again"}
+                  {r.note && <> · “{r.note}”</>}
+                </span>
+              </div>
+              <form action={removeRecommendation}>
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="user_id" value={p.id} />
+                <button className="btn gh sm-btn">Remove</button>
+              </form>
+            </div>
+          );
+        })}
+        <p className="mute sm">
+          Only published courses can be recommended. {p.first_name || "They"} sees the course and your note on the home page
+          until the final exam is passed.
+        </p>
+      </section>
+
       <h2 style={{ fontSize: 24, marginTop: 8 }}>Courses</h2>
       {begun.length ? (
         begun.map((c) => {
