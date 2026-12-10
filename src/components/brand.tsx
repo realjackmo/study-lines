@@ -45,7 +45,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
         <LoginArt />
         <p>
-          <b style={{ color: "#C8F169" }}>Short courses. Real growth.</b> Give it 30 minutes and come away
+          <b style={{ color: "#C8F169" }}>Short time. Long game.</b> Give it 30 minutes and come away
           better at something.
         </p>
       </div>
