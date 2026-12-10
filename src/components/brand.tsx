@@ -41,12 +41,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="lg-art">
         <div className="brand2">
           <BrandMark />
-          <span>shortline</span>
+          <span>briefed</span>
         </div>
         <LoginArt />
         <p>
           <b style={{ color: "#C8F169" }}>Short time. Long game.</b> Fewer than 1 in 10 people finish a long
-          online course. You'll finish this one in 30 minutes, and know enough to lead the conversation, not just
+          online course. You&rsquo;ll finish this one in 30 minutes, and know enough to lead the conversation, not just
           follow it.
         </p>
       </div>

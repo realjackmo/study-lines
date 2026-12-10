@@ -5,7 +5,7 @@ import { LogList } from "@/components/admin-bits";
 import { requireAdmin } from "@/lib/auth";
 import { getLogs, getTeamData } from "@/lib/admin-data";
 
-export const metadata: Metadata = { title: "Activity · Shortline" };
+export const metadata: Metadata = { title: "Activity · Briefed" };
 
 export default function ActivityPage() {
   return (

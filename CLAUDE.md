@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Shortline
+# Briefed
 
 Learning portal: each course is a metro "line", each lesson a "station" with a test; a final exam completes the line. See README.md for setup and the roadmap.
 

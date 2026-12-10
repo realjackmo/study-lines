@@ -1,6 +1,6 @@
-# Shortline
+# Briefed
 
-Short time. Long game. A learning portal for the team (formerly Study Lines). Every course is a metro line and every lesson a station: read the lesson, pass its test to unlock the next station, then pass the final exam to complete the line.
+Short time. Long game. A learning portal for the team (formerly Shortline and Study Lines). Every course is a metro line and every lesson a station: read the lesson, pass its test to unlock the next station, then pass the final exam to complete the line.
 
 Built with **Next.js 16** (App Router, Cache Components), **Supabase** (Auth, Postgres, row-level security) and **Vercel**. It replaces the prototype that ran as a Claude artifact.
 

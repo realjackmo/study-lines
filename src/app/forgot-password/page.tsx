@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/components/brand";
 import { ResetForm } from "@/components/auth-forms";
 
-export const metadata: Metadata = { title: "Reset password · Shortline" };
+export const metadata: Metadata = { title: "Reset password · Briefed" };
 
 export default function ForgotPasswordPage() {
   return (

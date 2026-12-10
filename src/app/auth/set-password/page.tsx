@@ -4,7 +4,7 @@ import { AuthShell } from "@/components/brand";
 import { SetPasswordForm } from "@/components/auth-forms";
 import { firstName, requireMe } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Choose a password · Shortline" };
+export const metadata: Metadata = { title: "Choose a password · Briefed" };
 
 async function Greeting() {
   const me = await requireMe(); // the email link signed them in; without a session, back to /login
