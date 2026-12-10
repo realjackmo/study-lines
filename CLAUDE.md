@@ -13,6 +13,10 @@ Learning portal: each course is a metro "line", each lesson a "station" with a t
 - Styling is plain CSS in `src/app/globals.css`, ported from the prototype: Figtree, metro blue/red/green/amber, light and dark via `light-dark()`. Reuse its classes before adding new ones. Line colour is set per course with `lineStyle(color)`.
 - User-facing copy: short, plain, encouraging; sentence case; no exclamation marks.
 
+## Releases
+
+Work on the `dev` branch, never on `main`. Push to `dev`, check the change on https://dev.briefedwork.com, then open a pull request from `dev` to `main` that says what is inside. Merge only when Jack says "deploy". New migrations also go into `supabase/setup.sql` (`npm run db:bundle`) and must be run on the dev database before the live one. See README → Releases.
+
 ## Commands
 
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`

@@ -94,6 +94,44 @@ Importing again updates the same courses. Learner progress isn’t imported, bec
 2. Add the four environment variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to the production address.
 3. Deploy, then set Supabase’s **Site URL** to the same address and add it to **Redirect URLs**.
 
+## Releases: dev first, then production
+
+Two copies of Briefed run side by side:
+
+| Copy | Branch | Address | Database |
+| --- | --- | --- | --- |
+| Production | `main` | https://briefedwork.com | the live Supabase project |
+| Dev | `dev` | https://dev.briefedwork.com | a separate Supabase project with test data |
+
+Every change goes the same way:
+
+1. Commit to `dev` and push. Vercel builds the dev site.
+2. Check it on dev.briefedwork.com: the build, sign-in and the pages that changed.
+3. Open a pull request from `dev` to `main` that says what is inside.
+4. Merge it. Vercel deploys `main` to briefedwork.com.
+
+The dev site shows a blue **Dev site · test data** label in the corner (red, **live data**, if it is still
+pointed at the live database). It is kept out of search engines, sends no Google Analytics, and its
+invite and reset links point at the dev address.
+
+### Set up the dev site (once)
+
+1. **Supabase.** Create a new project, for example `briefed-dev`. In its SQL editor, paste and run
+   `supabase/setup.sql` (all migrations in one file; rebuild it with `npm run db:bundle`). Configure Auth
+   as in step 2 above, with Site URL `https://dev.briefedwork.com` and that address plus `/**` in Redirect
+   URLs. Create your admin as in step 4.
+2. **Vercel → Settings → Environment Variables**, for the **Preview** environment only (choose the `dev`
+   branch if asked):
+   - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the dev project's (type **Config**,
+     not Secret).
+   - `SUPABASE_SECRET_KEY`: the dev project's secret key.
+   - `DEV_SITE_URL` = `https://dev.briefedwork.com`.
+   - Keep `RESEND_API_KEY` for Production only, so the dev site sends no real emails.
+3. **Vercel → Settings → Domains**: add `dev.briefedwork.com` and set its Git branch to `dev`. In Cloudflare
+   add the CNAME record Vercel shows (DNS only, grey cloud).
+4. **GitHub → Settings → Branches**: add a rule for `main` that requires a pull request before merging.
+5. Redeploy `dev` so it picks up the new variables.
+
 ## How it fits together
 
 | Path | What it is |
