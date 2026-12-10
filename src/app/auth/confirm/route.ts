@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   const code = url.searchParams.get("code");
-  const fallback = type === "invite" || type === "recovery" ? "/auth/set-password" : "/";
+  const fallback = type === "invite" || type === "recovery" ? "/auth/set-password" : "/home";
   const next = safeNext(url.searchParams.get("next") ?? fallback);
 
   const supabase = await createClient();

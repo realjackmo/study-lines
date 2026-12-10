@@ -4,9 +4,10 @@ const PAGES = [
   ["prompts", "Prompts", "/admin/dev/prompts"],
   ["evals", "Evals", "/admin/dev/evals"],
   ["usage", "Usage and cost", "/admin/dev/usage"],
+  ["requests", "Requests", "/admin/dev/requests"],
 ] as const;
 
-/** Prompts · Evals · Usage and cost, plus where the page's data comes from. */
+/** Prompts · Evals · Usage and cost · Requests, plus where the page's data comes from. */
 export function DevNav({ on, status }: { on: (typeof PAGES)[number][0]; status: React.ReactNode }) {
   return (
     <div className="dev-sub">

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
 
 // Paths reachable without a session.
+const PUBLIC_EXACT = ["/"];
 const PUBLIC = ["/login", "/forgot-password", "/auth/", "/api/health", "/terms", "/privacy", "/robots.txt", "/sitemap.xml"];
 
 /**
@@ -29,11 +30,19 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
   const path = request.nextUrl.pathname;
 
-  if (!signedIn && !PUBLIC.some((p) => path.startsWith(p))) {
+  // Signed in already: skip the form. A "reason" means /home sent them back because the account
+  // couldn't be opened, so show the form with that message instead of looping.
+  if (signedIn && path === "/login" && !request.nextUrl.searchParams.has("reason")) {
+    const to = request.nextUrl.clone();
+    to.pathname = "/home";
+    to.search = "";
+    return withCookies(NextResponse.redirect(to), response);
+  }
+  if (!signedIn && !PUBLIC_EXACT.includes(path) && !PUBLIC.some((p) => path.startsWith(p))) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
-    to.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
-    return NextResponse.redirect(to);
+    to.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return withCookies(NextResponse.redirect(to), response);
   }
   return response;
 }
@@ -41,3 +50,9 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
+
+/** Keep any refreshed session cookies when answering with a redirect. */
+function withCookies(to: NextResponse, from: NextResponse) {
+  for (const c of from.cookies.getAll()) to.cookies.set(c);
+  return to;
+}

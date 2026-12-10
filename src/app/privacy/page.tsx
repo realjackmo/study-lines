@@ -26,6 +26,10 @@ export default function PrivacyPage() {
             <b>Change history:</b> when admins create or edit courses, we record who changed what and when.
           </li>
           <li>
+            <b>Contact requests:</b> if you ask about Briefed on our home page, the name, work email, company
+            and team size you enter, so we can reply. We email you a confirmation.
+          </li>
+          <li>
             <b>Sign-in:</b> a cookie that keeps you signed in.
           </li>
           <li>
@@ -52,7 +56,8 @@ export default function PrivacyPage() {
             <b>Admins in your organisation</b> see everyone’s progress and test results.
           </li>
           <li>
-            <b>Service providers</b> that run Briefed for us: Supabase (database and sign-in) and Vercel (hosting).
+            <b>Service providers</b> that run Briefed for us: Supabase (database and sign-in), Vercel (hosting) and
+            Resend (sending our emails).
           </li>
           <li>
             <b>Anthropic</b> receives course topics and drafts when an admin asks Claude to write a lesson. Your

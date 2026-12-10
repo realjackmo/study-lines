@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Greeting } from "@/components/greeting";
@@ -7,6 +8,8 @@ import { ensureStarterCourses, getLibrary, type LibraryItem } from "@/lib/data";
 import { day, nextStation, passedCount, plural, started } from "@/lib/progress";
 import { lineStyle } from "@/lib/types";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Dashboard · Briefed" };
 
 export default function HomePage() {
   return (

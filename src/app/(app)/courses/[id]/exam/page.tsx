@@ -92,7 +92,7 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
               passedMsg={`Line complete. You passed every station of ${c.title}.`}
               passedBeforeMsg="Below the pass mark this time, but you already completed this line."
               failMsg="You need {need} correct to pass. Revisit the stations and try again."
-              next={{ href: "/", label: "Back to your dashboard" }}
+              next={{ href: "/dashboard", label: "Back to your dashboard" }}
             />
           </>
         ) : (

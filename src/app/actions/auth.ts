@@ -75,7 +75,7 @@ export async function setPassword(_: FormState, fd: FormData): Promise<FormState
     if (error.code === "weak_password") return { error: "That password is too easy to guess. Try a longer one." };
     return { error: "Your password couldn’t be saved. Try again." };
   }
-  redirect("/");
+  redirect("/home");
 }
 
 export async function changePassword(_: FormState, fd: FormData): Promise<FormState> {

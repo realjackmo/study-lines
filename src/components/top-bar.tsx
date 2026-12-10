@@ -10,7 +10,7 @@ async function Nav() {
   const admin = me.role === "admin";
   return (
     <nav>
-      <Link className="nl" href="/">
+      <Link className="nl" href="/dashboard">
         Home
       </Link>
       <Link className="nl" href="/courses">
@@ -31,7 +31,7 @@ async function Nav() {
         <div className="menu">
           <b>{me.email}</b>
           <span className="mute sm">{admin ? "Admin" : "Employee"}</span>
-          <Link href="/">My dashboard</Link>
+          <Link href="/dashboard">My dashboard</Link>
           <Link href="/account/password">Change password</Link>
           <form action={signOut}>
             <button type="submit" className="link" style={{ padding: 0, textAlign: "left" }}>

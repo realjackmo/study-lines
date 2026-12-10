@@ -18,7 +18,7 @@ export type Me = {
 };
 
 // Why the last getMe() in this request found no user, for the sign-in page to show.
-const lastFailure = cache(() => ({ reason: "" }));
+export const lastFailure = cache(() => ({ reason: "" }));
 
 /**
  * The signed-in user and their profile, or null. Verifies the session JWT, then reads the role from
@@ -71,7 +71,7 @@ export async function requireMe(): Promise<Me> {
 
 export async function requireAdmin(): Promise<Me> {
   const me = await requireMe();
-  if (me.role !== "admin") redirect("/");
+  if (me.role !== "admin") redirect("/dashboard");
   return me;
 }
 
@@ -82,8 +82,11 @@ export function firstName(me: Me) {
   return l ? l[0].toUpperCase() + l.slice(1) : "there";
 }
 
-/** Only allow same-site relative redirects after sign-in. */
+/** Only allow same-site relative redirects after sign-in. Empty, unsafe or "/" means the start page. */
 export function safeNext(v: unknown) {
   const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") && s !== "/" ? s : "/home";
 }
+
+/** Where a signed-in person starts: admins on the admin dashboard, everyone else on theirs. */
+export const startPage = (role: string | null | undefined) => (role === "admin" ? "/admin" : "/dashboard");

@@ -99,7 +99,7 @@ export function LoginForm() {
   }, []);
   return (
     <form className="form" action={action} onSubmit={guardEmail} noValidate>
-      <input type="hidden" name="next" value={params.get("next") ?? "/"} />
+      <input type="hidden" name="next" value={params.get("next") ?? "/home"} />
       {params.get("reason") && !state && (
         <p className="warn" role="alert">
           You’re signed in, but your account couldn’t be opened. Details: {params.get("reason")}

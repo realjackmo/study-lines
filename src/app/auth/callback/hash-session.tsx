@@ -22,7 +22,7 @@ export function HashSession() {
       if (error) setError("This link has expired or was already used.");
       else {
         const type = hash.get("type");
-        window.location.replace(type === "invite" || type === "recovery" ? "/auth/set-password" : "/");
+        window.location.replace(type === "invite" || type === "recovery" ? "/auth/set-password" : "/home");
       }
     })();
   }, []);

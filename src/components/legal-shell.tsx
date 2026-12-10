@@ -22,7 +22,7 @@ export function LegalShell({
             <BrandMark />
             <span>briefed</span>
           </Link>
-          <Link className="btn c" href="/">
+          <Link className="btn c" href="/login">
             Sign in
           </Link>
         </div>
