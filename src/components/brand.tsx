@@ -45,8 +45,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
         <LoginArt />
         <p>
-          <b style={{ color: "#C8F169" }}>Short courses. Real growth.</b> Lessons and tests for your team, about 30
-          minutes a day.
+          <b style={{ color: "#C8F169" }}>Short courses. Real growth.</b> Give it 30 minutes and come away
+          better at something.
         </p>
       </div>
       <div className="lg-form">

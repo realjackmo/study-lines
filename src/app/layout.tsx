@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Shortline",
-  description: "Short courses. Real growth. Lessons and tests for your team, about 30 minutes a day.",
+  description: "Short courses. Real growth. Give it 30 minutes and come away better at something.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
