@@ -9,7 +9,7 @@ import { InviteForm } from "./invite-form";
 import { setRole } from "./actions";
 import { PasswordLink } from "./password-link";
 
-export const metadata: Metadata = { title: "People · Study Lines" };
+export const metadata: Metadata = { title: "People · Shortline" };
 
 export default function PeoplePage({ searchParams }: PageProps<"/admin/people">) {
   return (

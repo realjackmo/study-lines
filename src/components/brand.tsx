@@ -41,10 +41,13 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="lg-art">
         <div className="brand2">
           <BrandMark />
-          <span>study lines</span>
+          <span>shortline</span>
         </div>
         <LoginArt />
-        <p>Courses, lessons and tests for your team, one short lesson at a time.</p>
+        <p>
+          <b style={{ color: "#C8F169" }}>Short courses. Real growth.</b> Lessons and tests for your team, about 30
+          minutes a day.
+        </p>
       </div>
       <div className="lg-form">
         <div className="lg-card">{children}</div>

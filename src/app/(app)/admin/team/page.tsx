@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getTeamData } from "@/lib/admin-data";
 import { passedCount, started } from "@/lib/progress";
 
-export const metadata: Metadata = { title: "Team progress · Study Lines" };
+export const metadata: Metadata = { title: "Team progress · Shortline" };
 
 export default function TeamPage() {
   return (

@@ -8,7 +8,7 @@ import { ensureStarterCourses } from "@/lib/data";
 import { started } from "@/lib/progress";
 import { lineStyle } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Admin · Study Lines" };
+export const metadata: Metadata = { title: "Admin · Shortline" };
 
 export default function AdminPage() {
   return (

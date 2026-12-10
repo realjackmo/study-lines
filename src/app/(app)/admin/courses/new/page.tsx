@@ -6,7 +6,7 @@ import { aiEnabled } from "@/lib/ai";
 import { requireAdmin } from "@/lib/auth";
 import { lineStyle } from "@/lib/types";
 
-export const metadata: Metadata = { title: "New course · Study Lines" };
+export const metadata: Metadata = { title: "New course · Shortline" };
 // Claude writing runs in Server Actions on this page and can take up to a couple of minutes.
 export const maxDuration = 300;
 

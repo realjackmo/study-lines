@@ -1,4 +1,4 @@
-/* Study Lines, "Signal" brand. Each course is a line, each lesson a station.
+/* Shortline, "Signal" brand. Each course is a line, each lesson a station.
    Colours: paper #F5F4EF with white cards (dark: #0B1813), evergreen #0E3B2E with a lime #C8F169 signal;
    course lines evergreen, coral, teal, indigo. Type: Space Grotesk headings, Inter body. */
 :root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#0B1813);--ink:light-dark(#0E1F19,#EAF2EC);--mute:light-dark(#55625C,#9DB0A6);--hair:light-dark(#DEDCD3,#24382F);--soft:light-dark(#FFFFFF,#13271F);--brand:light-dark(#0E3B2E,#C8F169);--brand-on:light-dark(#C8F169,#0E3B2E);--lime:#C8F169;--head:"Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;--c:var(--brand);--on:var(--brand-on);--ok:light-dark(#14804A,#5FD49A);--no:light-dark(#C8432B,#FF8A6B);--fade:color-mix(in srgb,var(--c) 26%,var(--bg))}

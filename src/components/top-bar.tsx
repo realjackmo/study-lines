@@ -49,7 +49,7 @@ export function TopBar() {
       <div className="wrap top-in">
         <Link className="brand" href="/">
           <BrandMark />
-          <span>study lines</span>
+          <span>shortline</span>
         </Link>
         <Suspense fallback={<nav />}>
           <Nav />

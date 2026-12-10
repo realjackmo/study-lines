@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/components/brand";
 import { HashSession } from "./hash-session";
 
-export const metadata: Metadata = { title: "Signing you in · Study Lines" };
+export const metadata: Metadata = { title: "Signing you in · Shortline" };
 
 /**
  * Landing point for links in Supabase's default emails (used until custom SMTP lets you edit the

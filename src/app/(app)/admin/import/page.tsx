@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { ImportForm } from "./import-form";
 
-export const metadata: Metadata = { title: "Import courses · Study Lines" };
+export const metadata: Metadata = { title: "Import courses · Shortline" };
 
 export default function ImportPage() {
   return (

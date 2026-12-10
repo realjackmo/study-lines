@@ -4,8 +4,8 @@ import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Study Lines",
-  description: "Courses, lessons and tests for your team. Every course is a line; every lesson a station.",
+  title: "Shortline",
+  description: "Short courses. Real growth. Lessons and tests for your team, about 30 minutes a day.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

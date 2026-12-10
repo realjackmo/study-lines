@@ -6,7 +6,7 @@ import { requireMe } from "@/lib/auth";
 import { ensureStarterCourses, getLibrary } from "@/lib/data";
 import { passedCount } from "@/lib/progress";
 
-export const metadata: Metadata = { title: "Courses · Study Lines" };
+export const metadata: Metadata = { title: "Courses · Shortline" };
 
 export default function CoursesPage() {
   return (

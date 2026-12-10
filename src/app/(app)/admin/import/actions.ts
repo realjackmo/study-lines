@@ -12,7 +12,7 @@ export async function importCourses(_: ImportState, fd: FormData): Promise<Impor
   await requireAdmin();
   const file = fd.get("file");
   if (!(file instanceof File) || !file.size) return { error: "Choose the study-lines-export.json file first." };
-  if (file.size > 4 * 1024 * 1024) return { error: "That file is too large for a Study Lines export." };
+  if (file.size > 4 * 1024 * 1024) return { error: "That file is too large for a prototype export." };
   try {
     const summary = await importExport(await createClient(), parseExport(await file.text()));
     revalidatePath("/", "layout");
