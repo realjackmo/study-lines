@@ -78,7 +78,7 @@ export function CourseForm({ id, initial }: { id?: string; initial: CourseDraft 
               <span>
                 <i
                   aria-hidden="true"
-                  style={{ display: "inline-block", width: 12, height: 12, borderRadius: 99, background: p.c, marginRight: 6 }}
+                  style={{ display: "inline-block", width: 12, height: 12, borderRadius: 99, background: p.swatch, marginRight: 6 }}
                 />
                 {p.n}
               </span>

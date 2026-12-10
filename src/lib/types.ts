@@ -1,9 +1,10 @@
 // Metro line colours. A course's `color` (0–3) picks one.
+// Signal brand: each course line gets one of these. light-dark() swaps to a brighter variant in dark mode.
 export const PAL = [
-  { c: "#0a5cff", on: "#fff", n: "Blue" },
-  { c: "#e6261f", on: "#fff", n: "Red" },
-  { c: "#00a05a", on: "#fff", n: "Green" },
-  { c: "#ffb400", on: "#111", n: "Amber" },
+  { c: "light-dark(#0E3B2E, #C8F169)", on: "light-dark(#C8F169, #0E3B2E)", n: "Evergreen", swatch: "#0E3B2E" },
+  { c: "light-dark(#C8432B, #FF8A6B)", on: "light-dark(#FFFFFF, #2A0E06)", n: "Coral", swatch: "#C8432B" },
+  { c: "light-dark(#0F7B6C, #5FD8BD)", on: "light-dark(#FFFFFF, #04241D)", n: "Teal", swatch: "#0F7B6C" },
+  { c: "light-dark(#4146D8, #A9ACFF)", on: "light-dark(#FFFFFF, #0E1036)", n: "Indigo", swatch: "#4146D8" },
 ] as const;
 export const pal = (color: number) => PAL[Math.abs(color | 0) % PAL.length];
 /** Inline style that sets the line colour CSS variables used by .lc, .pill, .btn.c and friends. */
