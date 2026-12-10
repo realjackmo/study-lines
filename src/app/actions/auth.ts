@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
-import { env } from "@/lib/env";
+import { createClient as createBareClient } from "@supabase/supabase-js";
+import { env, PUBLIC_SUPABASE_KEY, PUBLIC_SUPABASE_URL } from "@/lib/env";
 
 // `email` is echoed back so the form keeps it after a failed attempt (React resets forms on submit).
 export type FormState = { error?: string; ok?: string; email?: string } | undefined;
@@ -37,9 +38,13 @@ export async function signOut() {
 export async function requestReset(_: FormState, fd: FormData): Promise<FormState> {
   const email = String(fd.get("email") ?? "").trim();
   if (!EMAIL.test(email)) return { error: "Enter an email address like name@company.com." };
-  const supabase = await createClient();
+  // Implicit flow: the email link carries the session itself (read by /auth/callback), so it works
+  // in any browser or on another device. The default PKCE flow only works in the browser that asked.
+  const supabase = createBareClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_KEY, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
   // Same reply whether or not the account exists, so the form can't be used to discover emails.
-  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${env.siteUrl()}/auth/confirm?next=/auth/set-password` });
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${env.siteUrl()}/auth/callback` });
   return { ok: "If that email has an account, a reset link is on its way. It expires in one hour." };
 }
 
