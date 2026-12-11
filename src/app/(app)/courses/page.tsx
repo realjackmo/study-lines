@@ -32,7 +32,7 @@ async function Library() {
           <h1>{admin ? "All courses" : "Your courses"}</h1>
           <p>
             {admin
-              ? "Short courses that give your whole team one way of working. Drafts stay with admins until you publish them."
+              ? "Short courses that give your whole team one way of working."
               : "Short courses that give your whole team one way of working. Pass each lesson’s test to unlock the next."}
           </p>
         </div>
