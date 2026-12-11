@@ -177,9 +177,6 @@ async function Dashboard() {
     <>
       <div className="hero">
         <div>
-          <p className="mute" style={{ margin: "0 0 6px", fontWeight: 600 }}>
-            {me.email}
-          </p>
           <Greeting name={firstName(me)} />
           <p className="lead" style={{ marginTop: 12 }}>
             {sub}
