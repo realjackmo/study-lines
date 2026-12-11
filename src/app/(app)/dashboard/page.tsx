@@ -258,14 +258,6 @@ async function Dashboard() {
           ) : (
             <p className="mute">Your test scores will appear here.</p>
           )}
-          <div className="box" style={{ marginTop: 22 }}>
-            <h3>Signed in</h3>
-            <p className="sm" style={{ margin: "6px 0 0" }}>
-              {me.email}
-              {(me.department || me.position) && <><br />{[me.position, me.department].filter(Boolean).join(" · ")}</>}
-              <br />Role: {me.role === "admin" ? "Admin" : "Employee"}
-            </p>
-          </div>
         </div>
       </div>
       {me.role === "admin" && all.length > items.length && (
