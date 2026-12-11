@@ -143,9 +143,9 @@ async function Dashboard() {
   // Resume: the course touched most recently that isn't finished.
   const resume = recent.map((x) => items.find((i) => i.course.id === x.course.id)!).find((i) => !i.progress.exam?.passed);
   const sub = st.passed
-    ? `You’ve passed ${plural(st.passed, "station")}${st.done ? ` and completed ${plural(st.done, "course")}` : ""}. Keep the streak going.`
+    ? `You’ve passed ${plural(st.passed, "lesson")}${st.done ? ` and completed ${plural(st.done, "course")}` : ""}. Keep the streak going.`
     : items.length
-      ? "Pick a course below to take your first station test."
+      ? "Pick a course below. In about 30 minutes you’ll know what the rest of the team knows."
       : "No courses have been published yet. Check back soon.";
 
   let hero: React.ReactNode = null;
@@ -190,7 +190,7 @@ async function Dashboard() {
       <div className="tiles">
         <div className="tile"><b>{st.done}</b><span>courses completed</span></div>
         <div className="tile"><b>{inProgress.length}</b><span>in progress</span></div>
-        <div className="tile"><b>{st.passed}</b><span>stations passed</span></div>
+        <div className="tile"><b>{st.passed}</b><span>lessons passed</span></div>
         <div className="tile"><b>{st.avg === null ? "—" : `${st.avg}%`}</b><span>average test score</span></div>
         <div className="tile"><b>{st.tries}</b><span>test attempts</span></div>
         <div className="tile">
