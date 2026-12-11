@@ -5,7 +5,10 @@ import { CONTACT_EMAIL } from "@/components/site-footer";
  * Outgoing email through Resend (resend.com). Without RESEND_API_KEY nothing is sent and callers
  * carry on: contact requests are still saved in the contact_requests table in Supabase.
  */
-export const mailEnabled = () => !!process.env.RESEND_API_KEY;
+/** The key as stored in Vercel, without stray spaces, line breaks or quotes from copying it. */
+const resendKey = () => (process.env.RESEND_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").trim();
+
+export const mailEnabled = () => !!resendKey();
 
 const FROM = () => process.env.MAIL_FROM || `Jack Molchanov, Briefed <${CONTACT_EMAIL}>`;
 
@@ -13,7 +16,7 @@ export async function sendMail(msg: { to: string; subject: string; html: string;
   if (!mailEnabled()) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${resendKey()}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM(), to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text, reply_to: msg.replyTo ?? CONTACT_EMAIL }),
   });
   if (!res.ok) console.error("mail: send failed", res.status, (await res.text()).slice(0, 300));
