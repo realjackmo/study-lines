@@ -171,16 +171,6 @@ async function Dashboard() {
         <span aria-hidden="true">→</span>
       </Link>
     );
-  } else if (fresh[0]) {
-    hero = (
-      <Link className="resume" href={`/courses/${fresh[0].course.id}`} style={lineStyle(fresh[0].course.color)}>
-        <span>
-          <span className="k">Start your first course</span>
-          <b>{fresh[0].course.title}</b>
-        </span>
-        <span aria-hidden="true">→</span>
-      </Link>
-    );
   }
 
   return (
@@ -208,7 +198,7 @@ async function Dashboard() {
           <span>last activity</span>
         </div>
       </div>
-      <div className="cols">
+      <div style={{ marginTop: 8 }}>
         <div>
           {recs.length > 0 && (
             <>
@@ -232,31 +222,12 @@ async function Dashboard() {
           )}
           {fresh.length > 0 && (
             <>
-              <h2 className="h2s" style={{ marginTop: 34 }}>Not started yet</h2>
+              <h2 className="h2s" style={{ marginTop: 34 }}>All courses</h2>
               {fresh.slice(0, 4).map((x) => <Row key={x.course.id} item={x} />)}
               {fresh.length > 4 && (
                 <p><Link href="/courses">See all {fresh.length} courses</Link></p>
               )}
             </>
-          )}
-        </div>
-        <div>
-          <h2 className="h2s">Recent results</h2>
-          {recent.length ? (
-            <ul className="rr">
-              {recent.slice(0, 8).map((x, i) => (
-                <li key={i} className="lc" style={lineStyle(x.course.color)}>
-                  <span className="dotc" />
-                  <div>
-                    <Link href={`/courses/${x.course.id}`}>{x.course.title}</Link>
-                    <small>{x.t} · {day(x.r.updated_at)}</small>
-                  </div>
-                  <b className={x.r.passed ? "cd" : ""}>{x.r.last}/{x.r.total}</b>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mute">Your test scores will appear here.</p>
           )}
         </div>
       </div>

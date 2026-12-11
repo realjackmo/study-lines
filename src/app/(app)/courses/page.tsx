@@ -29,11 +29,11 @@ async function Library() {
     <>
       <div className="lib-h">
         <div>
-          <h1>{admin ? "All courses" : "Your lines"}</h1>
+          <h1>{admin ? "All courses" : "Your courses"}</h1>
           <p>
             {admin
-              ? "Every course is a line and every lesson a station. Drafts are visible to admins only until they are published."
-              : "Every course is a line and every lesson a station. Pass a station’s test to ride on to the next."}
+              ? "Short courses that give your whole team one way of working. Drafts stay with admins until you publish them."
+              : "Short courses that give your whole team one way of working. Pass each lesson’s test to unlock the next."}
           </p>
         </div>
         {items.length > 0 && (
