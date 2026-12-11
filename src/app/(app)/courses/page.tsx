@@ -62,8 +62,7 @@ async function Library() {
               <b>No courses yet.</b>{" "}
               {admin ? (
                 <>
-                  <Link href="/admin/import">Import the prototype’s courses</Link>. Creating courses here arrives with
-                  the editor in phase 2.
+                  <Link href="/admin/courses/new">Create your first course</Link>. It takes about 10 minutes.
                 </>
               ) : (
                 "Your admin hasn’t published any courses. Check back soon."

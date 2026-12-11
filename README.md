@@ -22,7 +22,7 @@ Built with **Next.js 16** (App Router, Cache Components), **Supabase** (Auth, Po
   - A People list with search and a department filter.
   - A page per person, with stats and lesson results.
   - A team progress table of everyone against every course.
-- **Starter content.** The prototype's two courses are in `supabase/seed/` and load automatically when an admin first opens an empty library. An admin **Import** page and `npm run import` cover later prototype exports.
+- **Starter content.** The prototype's two courses are in `supabase/seed/` and load automatically when an admin first opens an empty library. `npm run import` covers later prototype exports.
 
 **Claude writing** needs `ANTHROPIC_API_KEY` in Vercel. Optionally, `ANTHROPIC_MODEL` sets the model; the default is `claude-sonnet-5-5`. Until the key is added, the Claude buttons are off and everything else works.
 
@@ -84,9 +84,9 @@ Open http://localhost:3000 and sign in.
 ### 6. Import the prototype’s courses
 
 1. Open the prototype, go to **Admin → Courses** and click **Export for the new app**. Save `study-lines-export.json`.
-2. Sign in to the app as an admin, open **Import** and upload the file.
+2. Run `npm run import -- study-lines-export.json`, which needs the secret key in `.env.local`.
 
-Importing again updates the same courses. Learner progress isn’t imported, because prototype users were Claude accounts. From a terminal you can also run `npm run import -- study-lines-export.json`, which needs the secret key in `.env.local`.
+Importing again updates the same courses. Learner progress isn’t imported, because prototype users were Claude accounts.
 
 ### 7. Deploy to Vercel
 
