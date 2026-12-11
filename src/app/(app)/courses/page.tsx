@@ -46,7 +46,7 @@ async function Library() {
               <b>
                 {passed}/{total}
               </b>
-              <span>stations you passed</span>
+              <span>lessons you passed</span>
             </div>
           </div>
         )}

@@ -55,7 +55,7 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
       <div className="tiles">
         <div className="tile"><b>{st.done}</b><span>courses completed</span></div>
         <div className="tile"><b>{st.inprog}</b><span>in progress</span></div>
-        <div className="tile"><b>{st.passed}</b><span>stations passed</span></div>
+        <div className="tile"><b>{st.passed}</b><span>lessons passed</span></div>
         <div className="tile"><b>{st.avg === null ? "—" : `${st.avg}%`}</b><span>average test score</span></div>
         <div className="tile"><b>{st.tries}</b><span>test attempts</span></div>
         <div className="tile">
@@ -79,7 +79,7 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
           if (!c) return null;
           const cp = P?.get(c.id);
           const n = stations.get(c.id)?.length ?? 0;
-          const state = cp?.exam?.passed ? "Finished" : started(cp) ? `${passedCount(n, cp!)} of ${n} stations passed` : "Not started";
+          const state = cp?.exam?.passed ? "Finished" : started(cp) ? `${passedCount(n, cp!)} of ${n} lessons passed` : "Not started";
           return (
             <div key={r.id} className="rec-item lc" style={lineStyle(c.color)}>
               <span className="dotc" />
@@ -133,7 +133,7 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
                   <i style={{ width: `${n ? Math.round((d / n) * 100) : 0}%` }} />
                 </div>
                 <span>
-                  {d} of {n} stations passed
+                  {d} of {n} lessons passed
                 </span>
               </div>
               <div className="pc-m">
@@ -202,7 +202,7 @@ async function Person({ params }: { params: PageProps<"/admin/people/[id]">["par
         })
       ) : (
         <div className="empty">
-          <p>No results yet. They appear after the first station test.</p>
+          <p>No results yet. They appear after the first lesson test.</p>
         </div>
       )}
       {notYet.length > 0 && (

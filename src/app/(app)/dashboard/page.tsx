@@ -59,7 +59,7 @@ function Row({ item }: { item: LibraryItem }) {
         <small>
           {p.exam?.passed
             ? `Complete · final exam ${p.exam.best}/${p.exam.total}`
-            : `${d} of ${n} stations passed · next: ${nx >= 0 ? `lesson ${nx + 1}` : "final exam"}`}
+            : `${d} of ${n} lessons passed · next: ${nx >= 0 ? `lesson ${nx + 1}` : "final exam"}`}
         </small>
       </div>
       {p.exam?.passed ? (
@@ -98,7 +98,7 @@ function RecCard({ item, rec }: { item: LibraryItem; rec: Rec }) {
       {rec.note && <p className="rec-note">“{rec.note}”</p>}
       <div className="rec-foot">
         <span className="mute sm">
-          {d ? `${d} of ${n} stations passed` : `${c.level} · ${plural(n, "lesson")}${minutes ? ` · about ${minutes} minutes` : ""}`}
+          {d ? `${d} of ${n} lessons passed` : `${c.level} · ${plural(n, "lesson")}${minutes ? ` · about ${minutes} minutes` : ""}`}
         </span>
         <Link className="btn c" href={nextHref(item)}>
           {d ? "Continue" : "Start"}

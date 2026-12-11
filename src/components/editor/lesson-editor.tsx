@@ -197,7 +197,7 @@ export function LessonEditor(props: Props) {
       )}
 
       <div className="ed-sec">
-        <h2>{props.quizOnly ? "Exam questions" : "Station test"}</h2>
+        <h2>{props.quizOnly ? "Exam questions" : "Lesson test"}</h2>
         <p className="mute sm">Learners see the options shuffled. Select the correct answer for each question.</p>
         {L.quiz.map((q, i) => (
           <div className="ed-b" key={i}>

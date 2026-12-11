@@ -75,13 +75,13 @@ async function Team() {
             </table>
           </div>
           <p className="mute sm">
-            “Lessons” counts station tests passed. A course is complete when its final exam is passed.
+            “Lessons” counts lesson tests passed. A course is complete when its final exam is passed.
           </p>
         </>
       ) : (
         <div className="empty">
           <p>
-            <b>No progress to show yet.</b> It appears here after people you invite answer their first station test.
+            <b>No progress to show yet.</b> It appears here after people you invite answer their first lesson test.
           </p>
         </div>
       )}

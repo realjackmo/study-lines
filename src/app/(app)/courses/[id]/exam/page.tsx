@@ -41,10 +41,10 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
         {back}
         <div className="empty" style={{ marginTop: 20 }}>
           <p>
-            <b>The final exam is locked.</b> Pass all {n} station tests to unlock it. You’ve passed {d} so far.
+            <b>The final exam is locked.</b> Pass all {n} lesson tests to unlock it. You’ve passed {d} so far.
           </p>
           <Link className="btn c" href={`/courses/${c.id}`}>
-            Back to the line
+            Back to the course
           </Link>
         </div>
       </section>
@@ -57,11 +57,11 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
     <article className="wrap rd lc" style={lineStyle(c.color)}>
       {back}
       <div className="eyebrow">
-        <span className="pill">Terminus</span>
+        <span className="pill">Final step</span>
       </div>
       <h1>Final exam</h1>
       <p className="lead">
-        Questions from every station of {c.title}. Pass with {Math.round(EXAM_PASS * 100)}% to complete the line.
+        Questions from every lesson of {c.title}. Pass with {Math.round(EXAM_PASS * 100)}% to complete the course.
       </p>
       {admin && (
         <div className="atools">
@@ -89,9 +89,9 @@ async function Exam({ params }: { params: PageProps<"/courses/[id]/exam">["param
               position={null}
               questions={quiz}
               passMark={EXAM_PASS}
-              passedMsg={`Line complete. You passed every station of ${c.title}.`}
-              passedBeforeMsg="Below the pass mark this time, but you already completed this line."
-              failMsg="You need {need} correct to pass. Revisit the stations and try again."
+              passedMsg={`Course complete. You passed every lesson of ${c.title}.`}
+              passedBeforeMsg="Below the pass mark this time, but you already completed this course."
+              failMsg="You need {need} correct to pass. Revisit the lessons and try again."
               next={{ href: "/dashboard", label: "Back to your dashboard" }}
             />
           </>

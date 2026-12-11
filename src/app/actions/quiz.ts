@@ -28,15 +28,15 @@ export async function submitQuiz(
   });
   if (error) {
     // Messages raised by submit_quiz() are written for learners; anything else gets a generic line.
-    const known = [
-      "Not signed in",
-      "Course not available",
-      "This station is locked",
-      "Pass every station test to unlock the final exam",
-      "This test is not ready yet",
-      "Answer every question",
+    const known: [string, string][] = [
+      ["Not signed in", "Not signed in"],
+      ["Course not available", "Course not available"],
+      ["This station is locked", "This lesson is locked"],
+      ["Pass every station test to unlock the final exam", "Pass every lesson test to unlock the final exam"],
+      ["This test is not ready yet", "This test is not ready yet"],
+      ["Answer every question", "Answer every question"],
     ];
-    return { error: known.find((k) => error.message.includes(k)) ?? "Your answers couldn’t be checked. Try again." };
+    return { error: known.find(([k]) => error.message.includes(k))?.[1] ?? "Your answers couldn’t be checked. Try again." };
   }
   // Progress changed: drop cached prefetches of the dashboard, library and course pages.
   revalidatePath("/", "layout");

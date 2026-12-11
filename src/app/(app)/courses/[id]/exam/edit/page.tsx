@@ -27,7 +27,7 @@ async function Edit({ params }: { params: PageProps<"/courses/[id]/exam/edit">["
       <h1>{data.exam.length ? "Edit final exam" : "Prepare the final exam"}</h1>
       <p className="lead">
         {data.course.title}. Learners pass with {Math.round(EXAM_PASS * 100)}%. Aim for 8 to 12 questions that span every
-        station.
+        lesson.
       </p>
       <LessonEditor courseId={id} back={`/courses/${id}/exam`} quizOnly initialQuiz={data.exam} />
     </section>

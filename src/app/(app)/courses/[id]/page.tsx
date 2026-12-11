@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ResLink } from "@/components/lesson-body";
-import { lineName } from "@/components/line";
 import { StatusButton } from "@/components/status-button";
 import { WriteAll } from "@/components/claude-buttons";
 import { aiEnabled } from "@/lib/ai";
@@ -17,7 +16,7 @@ export const maxDuration = 300;
 
 export default function CoursePage({ params }: PageProps<"/courses/[id]">) {
   return (
-    <Suspense fallback={<div className="load">Opening the line…</div>}>
+    <Suspense fallback={<div className="load">Opening the course…</div>}>
       <Course params={params} />
     </Suspense>
   );
@@ -41,9 +40,9 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
     <>
       <span className={`dot end ${est}`} />
       <span className="tx">
-        <span className="kk">Terminus</span>
+        <span className="kk">Final step</span>
         <b>Final exam</b>
-        <small>Questions from every station. Pass with {Math.round(EXAM_PASS * 100)}%.</small>
+        <small>Questions from every lesson. Pass with {Math.round(EXAM_PASS * 100)}%.</small>
       </span>
       <span className={`tag ${est}`}>
         {ex?.passed
@@ -64,7 +63,7 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
       </Link>
       <div className="crs-h">
         <span className="pill">
-          {lineName(c.color)} line · {c.level}
+          {c.level}
         </span>
         {admin && c.status === "draft" && (
           <span className="sp draft" style={{ marginLeft: 8 }}>
@@ -78,12 +77,12 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
             <i style={{ width: `${Math.round((d / n) * 100)}%` }} />
           </div>
           <span>
-            {d} of {n} stations passed
+            {d} of {n} lessons passed
           </span>
         </div>
         {ex?.passed && (
           <p className="done-msg">
-            <b>Line complete.</b> You passed every station and the final exam.
+            <b>Course complete.</b> You passed every lesson and the final exam.
           </p>
         )}
         {!ex?.passed &&
@@ -149,7 +148,7 @@ async function Course({ params }: { params: PageProps<"/courses/[id]">["params"]
                     : st === "n"
                       ? r
                         ? `Scored ${r.best}/${r.total}, retry`
-                        : "Next stop"
+                        : "Up next"
                       : "Locked"}
                 </span>
               )}

@@ -41,7 +41,7 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
         </Link>
         <div className="empty" style={{ marginTop: 20 }}>
           <p>
-            <b>This station is locked.</b> Pass the test for lesson {i} to unlock it.
+            <b>This lesson is locked.</b> Pass the test for lesson {i} to unlock it.
           </p>
           <Link className="btn c" href={`/courses/${c.id}/lessons/${i}`}>
             Go to lesson {i}
@@ -63,7 +63,7 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
       </Link>
       <div className="eyebrow">
         <span className="pill">
-          Station {i + 1} of {total}
+          Lesson {i + 1} of {total}
         </span>
         <span className="mute">{L.minutes} min read</span>
         {admin && c.status === "draft" && <span className="sp draft">Draft course</span>}
@@ -97,30 +97,30 @@ async function Lesson({ params }: { params: PageProps<"/courses/[id]/lessons/[n]
           <>
             <LessonBody content={content} team={L.resources} edited={!!lesson?.edited} admin={admin} />
             <section className="test">
-              <h2>Station test</h2>
+              <h2>Lesson test</h2>
               {quiz ? (
                 <>
                   <p className="mute">
-                    {quiz.length} questions. Get {need} right to unlock {last ? "the final exam" : "the next station"}.
+                    {quiz.length} questions. Get {need} right to unlock {last ? "the final exam" : "the next lesson"}.
                   </p>
                   <Quiz
                     courseId={c.id}
                     position={i}
                     questions={quiz}
                     passMark={PASS}
-                    passedMsg={last ? "Passed. The final exam is open." : "Passed. The next station is open."}
-                    passedBeforeMsg="Not this time, but you passed this station before."
+                    passedMsg={last ? "Passed. The final exam is open." : "Passed. The next lesson is open."}
+                    passedBeforeMsg="Not this time, but you passed this lesson before."
                     failMsg="You need {need} correct to pass. Review the lesson and try again."
                     next={
                       last
                         ? { href: `/courses/${c.id}/exam`, label: "Go to the final exam" }
-                        : { href: `/courses/${c.id}/lessons/${i + 2}`, label: `Next station: lesson ${i + 2}` }
+                        : { href: `/courses/${c.id}/lessons/${i + 2}`, label: `Next lesson: lesson ${i + 2}` }
                     }
                     nextAlways={admin}
                   />
                 </>
               ) : (
-                <p className="mute">The test for this station isn’t ready yet.</p>
+                <p className="mute">The test for this lesson isn’t ready yet.</p>
               )}
             </section>
           </>

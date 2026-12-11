@@ -23,7 +23,7 @@ const ROWS: { w: number; done: number; color: string }[] = [
 /** The sign-in illustration: course lines filling up as people learn. */
 export function LoginArt() {
   return (
-    <svg viewBox="0 0 520 330" role="img" aria-label="Course lines filling up as people learn">
+    <svg viewBox="0 0 520 330" role="img" aria-label="Course progress filling up as people learn">
       {ROWS.map((r, i) => {
         const y = 30 + i * 78;
         return (

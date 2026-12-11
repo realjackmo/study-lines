@@ -36,7 +36,7 @@ export function CourseCard({ item, admin }: { item: LibraryItem; admin: boolean 
           {admin && <span className={`sp ${published ? "pub" : "draft"}`}>{published ? "Published" : "Draft"}</span>}{" "}
           {n} lessons · {c.level}
         </span>
-        <span>{p.exam?.passed ? "Line complete" : d ? `${d} of ${n} passed` : "Not started"}</span>
+        <span>{p.exam?.passed ? "Course complete" : d ? `${d} of ${n} passed` : "Not started"}</span>
       </div>
     </Link>
   );

@@ -70,7 +70,7 @@ export function CourseForm({ id, initial }: { id?: string; initial: CourseDraft 
         </div>
       </fieldset>
       <fieldset className="sg">
-        <legend>Line colour</legend>
+        <legend>Course colour</legend>
         <div className="segs">
           {PAL.map((p, i) => (
             <label key={p.n}>
@@ -95,9 +95,9 @@ export function CourseForm({ id, initial }: { id?: string; initial: CourseDraft 
         <ResourceList value={c.resources} onChange={(resources) => set({ resources })} />
       </div>
       <div>
-        <h2 style={{ fontSize: 22 }}>Stations</h2>
+        <h2 style={{ fontSize: 22 }}>Lessons</h2>
         <p className="mute sm">
-          Each station is one lesson with a test. Edit titles, goals and lesson resources here; open a lesson to edit its
+          Each lesson has its own test. Edit titles, goals and lesson resources here; open a lesson to edit its
           text and test.
         </p>
         {c.lessons.map((l, i) => (
@@ -142,7 +142,7 @@ export function CourseForm({ id, initial }: { id?: string; initial: CourseDraft 
                   style={{ justifySelf: "start" }}
                   onClick={() => set({ lessons: c.lessons.slice(0, -1) })}
                 >
-                  Remove this station
+                  Remove this lesson
                 </button>
               )}
             </div>
@@ -155,12 +155,12 @@ export function CourseForm({ id, initial }: { id?: string; initial: CourseDraft 
             style={{ marginTop: 10 }}
             onClick={() => set({ lessons: [...c.lessons, { title: "", goal: "", minutes: 8, resources: [] }] })}
           >
-            Add a station
+            Add a lesson
           </button>
         )}
         {id && (
           <p className="mute sm">
-            Removing the last station also deletes its text, test and everyone’s results for it.
+            Removing the last lesson also deletes its text, test and everyone’s results for it.
           </p>
         )}
       </div>

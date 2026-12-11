@@ -57,7 +57,7 @@ async function People({ searchParams }: { searchParams: PageProps<"/admin/people
               <th>Position</th>
               <th>Role</th>
               <th className="n">Courses done</th>
-              <th className="n">Stations passed</th>
+              <th className="n">Lessons passed</th>
               <th className="n">Avg score</th>
               <th className="n">Joined</th>
               <th>Access</th>

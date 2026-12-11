@@ -36,7 +36,7 @@ export function NewCourse({ ai }: { ai: boolean }) {
       if ("error" in r) return setMsg(r.error);
       setDraft(r.draft);
       setVersion((v) => v + 1);
-      setMsg("Claude planned the stations below. Review and adjust them, then create the course.");
+      setMsg("Claude planned the lessons below. Review and adjust them, then create the course.");
     });
 
   return (
@@ -44,7 +44,7 @@ export function NewCourse({ ai }: { ai: boolean }) {
       <div className="box" style={{ marginTop: 24 }}>
         <h3>Plan with Claude</h3>
         <p className="hint">
-          Describe the topic and Claude drafts the route of lessons. You can change everything before creating the
+          Describe the topic and Claude drafts the lessons. You can change everything before creating the
           course.
           {!ai && " Claude planning switches on once an Anthropic API key is added in Vercel; until then, fill in the form below yourself."}
         </p>

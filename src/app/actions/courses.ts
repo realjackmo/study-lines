@@ -46,7 +46,7 @@ export async function createCourse(draft: CourseDraft): Promise<SaveResult> {
     const me = await requireAdmin();
     const c = cleanCourse(draft);
     if (!c.title) return { error: "The course needs a title." };
-    if (!c.lessons.length) return { error: "Add at least one station." };
+    if (!c.lessons.length) return { error: "Add at least one lesson." };
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("courses")
@@ -68,7 +68,7 @@ export async function createCourse(draft: CourseDraft): Promise<SaveResult> {
       .insert(c.lessons.map((l, i) => ({ course_id: data.id, position: i, ...l })));
     if (le) throw new Error(le.message);
     await addLog(me.id, data.id, c.title, "created", "Course", [
-      `${c.lessons.length} stations planned`,
+      `${c.lessons.length} lessons planned`,
       ...c.resources.map((r) => `Added resource ${q2(r.title || r.url)} (whole course)`),
     ]);
     revalidatePath("/", "layout");
@@ -86,19 +86,19 @@ export async function saveCourse(id: string, draft: CourseDraft): Promise<SaveRe
     if (!cur) return { error: "That course no longer exists." };
     const c = cleanCourse(draft);
     if (!c.title) return { error: "The course needs a title." };
-    if (!c.lessons.length) return { error: "A course needs at least one station." };
+    if (!c.lessons.length) return { error: "A course needs at least one lesson." };
 
     const o = cur.course;
     const ch: string[] = [
       textChange("Title", o.title, c.title, true),
       textChange("Summary", o.summary, c.summary),
       o.level !== c.level ? `Level: ${o.level} → ${c.level}` : "",
-      o.color !== c.color ? "Line colour changed" : "",
+      o.color !== c.color ? "Course colour changed" : "",
       ...resourceDiff(o.resources, c.resources, " (whole course)"),
     ];
     c.lessons.forEach((l, i) => {
       const a = cur.lessons[i];
-      if (!a) return void ch.push(`Added station ${i + 1}: ${q2(l.title)}`);
+      if (!a) return void ch.push(`Added lesson ${i + 1}: ${q2(l.title)}`);
       ch.push(
         a.title !== l.title ? `Lesson ${i + 1} title: ${q2(a.title)} → ${q2(l.title)}` : "",
         a.goal !== l.goal ? `Lesson ${i + 1} goal rewritten` : "",
@@ -107,7 +107,7 @@ export async function saveCourse(id: string, draft: CourseDraft): Promise<SaveRe
       );
     });
     for (let i = c.lessons.length; i < cur.lessons.length; i++)
-      ch.push(`Deleted station ${i + 1}: ${q2(cur.lessons[i].title)}`);
+      ch.push(`Deleted lesson ${i + 1}: ${q2(cur.lessons[i].title)}`);
     const changes = ch.filter(Boolean);
     if (!changes.length) return { ok: true, id };
 

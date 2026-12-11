@@ -19,7 +19,7 @@ export default function NewCoursePage() {
       </Link>
       <h1>New course</h1>
       <p className="lead">
-        Let Claude plan the stations, or list them yourself. The course stays a draft until you publish it. Open each
+        Let Claude plan the lessons, or list them yourself. The course stays a draft until you publish it. Open each
         lesson afterwards to write its text and test.
       </p>
       <Suspense fallback={<p className="mute">Loading…</p>}>
