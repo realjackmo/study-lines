@@ -46,7 +46,7 @@ export function thankYouEmail(r: ContactRequest) {
 <tr><td style="padding:32px 32px 8px">
 <h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;color:#0E1F19">Thanks for your interest, ${first}</h1>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#33433C">We’ve received your request to bring Briefed to ${esc(r.company)}. Thank you for reaching out.</p>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#33433C">The quickest next step is a 20-minute call. Pick a time that suits you, and we’ll show you how to create your first course in 10 minutes.</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#33433C">The quickest next step is a 30-minute call. Pick a time that suits you, and we’ll show you how to create your first course in 10 minutes.</p>
 <a href="${esc(book)}" style="display:inline-block;background:#0E3B2E;color:#F5F4EF;text-decoration:none;font-weight:600;font-size:16px;padding:14px 26px;border-radius:999px">Schedule a meeting</a>
 <p style="margin:12px 0 0;font-size:14px;color:#55625C">Prefer email? Just reply to this message.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:14px;margin:24px 0">
@@ -55,7 +55,7 @@ export function thankYouEmail(r: ContactRequest) {
 </td></tr></table>
 <div style="font-size:16px;font-weight:600;color:#0E1F19;margin-bottom:6px">What happens next</div>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:20px">
-${step(1, "A 20-minute call about your team and the gaps you want to close.")}
+${step(1, "A 30-minute call about your team and the gaps you want to close.")}
 ${step(2, `We set up Briefed for ${esc(r.company)} and create your first course together.`)}
 ${step(3, "Your team finishes it in 30 minutes, and you see who has caught up.")}
 </table>
@@ -71,7 +71,7 @@ ${step(3, "Your team finishes it in 30 minutes, and you see who has caught up.")
 
 We’ve received your request to bring Briefed to ${r.company}. Thank you for reaching out.
 
-The quickest next step is a 20-minute call. Pick a time that suits you, and we’ll show you how to create your first course in 10 minutes.
+The quickest next step is a 30-minute call. Pick a time that suits you, and we’ll show you how to create your first course in 10 minutes.
 
 Schedule a meeting: ${book}
 Prefer email? Just reply to this message.
@@ -83,7 +83,7 @@ Company: ${r.company}
 People: ${r.teamSize}
 
 What happens next
-1. A 20-minute call about your team and the gaps you want to close.
+1. A 30-minute call about your team and the gaps you want to close.
 2. We set up Briefed for ${r.company} and create your first course together.
 3. Your team finishes it in 30 minutes, and you see who has caught up.
 
