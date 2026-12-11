@@ -14,9 +14,13 @@ export function AdminTabs({ on, dev = false }: { on: (typeof TABS)[number][0]; d
   return (
     <nav className="tabs" aria-label="Admin sections">
       {TABS.filter(([k]) => k !== "dev" || dev).map(([k, label, href]) => (
-        <Link key={k} href={href} className={k === on ? "on" : ""} aria-current={k === on ? "page" : undefined}>
+        <Link
+          key={k}
+          href={href}
+          className={[k === on ? "on" : "", k === "dev" ? "dev-tab" : ""].filter(Boolean).join(" ")}
+          aria-current={k === on ? "page" : undefined}
+        >
           {label}
-          {k === "dev" && <span className="only-you">Only you</span>}
         </Link>
       ))}
     </nav>
