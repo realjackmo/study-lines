@@ -61,7 +61,7 @@ ${step(3, "Your team finishes it in 30 minutes, and you see who has caught up.")
 </table>
 <p style="margin:0 0 14px;font-size:16px;color:#33433C">Talk soon,</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:8px"><tr>
-<td style="padding-right:14px"><div style="width:52px;height:52px;border-radius:26px;background:#0E3B2E;color:#C8F169;font-size:18px;font-weight:700;line-height:52px;text-align:center">JM</div></td>
+<td style="padding-right:14px"><img src="https://briefedwork.com/email/jack.jpg" width="52" height="52" alt="Jack Molchanov" style="display:block;width:52px;height:52px;border-radius:26px;border:0"></td>
 <td><div style="font-size:16px;font-weight:700;color:#0E1F19">Jack Molchanov</div><div style="font-size:14px;color:#55625C">Founder and CEO, Briefed</div><a href="mailto:${CONTACT_EMAIL}" style="font-size:14px;color:#0E3B2E">${CONTACT_EMAIL}</a></td>
 </tr></table>
 </td></tr>
