@@ -27,12 +27,14 @@ async function Admin() {
   const exams = await hasExam(courses.map((c) => c.id));
   return (
     <>
-      <AdminHeader on="courses" />
-      <div className="acts" style={{ marginBottom: 14 }}>
-        <Link className="btn c" href="/admin/courses/new">
-          New course
-        </Link>
-      </div>
+      <AdminHeader
+        on="courses"
+        action={
+          <Link className="btn c" href="/admin/courses/new">
+            New course
+          </Link>
+        }
+      />
       {courses.length ? (
         <div className="scroll">
           <table className="tb">
