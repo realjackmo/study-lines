@@ -3,7 +3,7 @@ import { CONTACT_EMAIL } from "@/components/site-footer";
 
 /**
  * Outgoing email through Resend (resend.com). Without RESEND_API_KEY nothing is sent and callers
- * carry on: contact requests are still saved and shown on the Dev → Requests page.
+ * carry on: contact requests are still saved in the contact_requests table in Supabase.
  */
 export const mailEnabled = () => !!process.env.RESEND_API_KEY;
 
@@ -96,7 +96,7 @@ export function newRequestEmail(r: ContactRequest) {
   const lines = [`${r.firstName} ${r.lastName}`, r.email, r.company, `${r.teamSize} people`];
   return {
     subject: `New request: ${r.company} (${r.teamSize})`,
-    text: `New contact request on briefedwork.com\n\n${lines.join("\n")}\n\nAll requests: https://briefedwork.com/admin/dev/requests`,
-    html: `<p>New contact request on briefedwork.com</p><p>${lines.map(esc).join("<br>")}</p><p><a href="https://briefedwork.com/admin/dev/requests">All requests</a></p>`,
+    text: `New contact request on briefedwork.com\n\n${lines.join("\n")}\n\nAll requests: Supabase → Table editor → contact_requests`,
+    html: `<p>New contact request on briefedwork.com</p><p>${lines.map(esc).join("<br>")}</p><p>All requests: Supabase → Table editor → contact_requests</p>`,
   };
 }

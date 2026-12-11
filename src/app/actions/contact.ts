@@ -44,16 +44,7 @@ export async function sendContactRequest(_: ContactState, fd: FormData): Promise
   });
   if (error) {
     console.error("contact: insert failed", error.code, error.message);
-    // Until the contact_requests migration has run, keep the request in dev_settings so it isn't lost.
-    const missingTable = error.code === "PGRST205" || error.code === "42P01";
-    const kept =
-      missingTable &&
-      !(
-        await createAdminClient()
-          .from("dev_settings")
-          .insert({ key: `contact_request:${new Date().toISOString()}:${r.email}`, value: r })
-      ).error;
-    if (!kept) return { error: `Your request couldn’t be sent. Try again, or email us at ${CONTACT_EMAIL}.` };
+    return { error: `Your request couldn’t be sent. Try again, or email us at ${CONTACT_EMAIL}.` };
   }
 
   if (mailEnabled()) {
